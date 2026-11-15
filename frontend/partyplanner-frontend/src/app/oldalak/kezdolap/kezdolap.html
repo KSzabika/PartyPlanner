@@ -1,0 +1,30 @@
+<header class="fejlec">
+  <span class="logo"><span class="logo-ikon">🎈</span> PartyPlanner</span>
+  <button class="gomb gomb-feher">Belépés</button>
+</header>
+
+<section class="bemutato">
+  <div class="tartalom">
+    <div class="szoveg">
+      <h1>Szervezz bulit <span class="szines-szoveg">egy helyen!</span></h1>
+      <p>Résztvevők, költségek, teendők és szavazások egy felületen.</p>
+      <div class="gombok">
+        <button class="gomb gomb-lila">Regisztráció</button>
+        <button class="gomb gomb-feher">Bejelentkezés</button>
+      </div>
+    </div>
+
+    <div class="kartya">
+      <h2>Funkciók</h2>
+      <p>Minden, ami egy jó bulihoz kell.</p>
+      <div class="lista">
+        @for (f of funkciok(); track f.cim) {
+          <div class="doboz">
+            <span class="ikon">{{ f.ikon }}</span>
+            <span class="nev">{{ f.cim }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
