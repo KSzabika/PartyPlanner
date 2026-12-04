@@ -20,6 +20,25 @@ router.get("/", async (req, res) => {
 });
 
 
+// egy felhasznalo bulijai (szervezo vagy tag)
+router.get("/felhasznalo/:felhasznaloId", async (req, res) => {
+  try {
+    const { felhasznaloId } = req.params;
+    const [sorok] = await pool.query(
+      `SELECT DISTINCT b.*
+       FROM buli b
+       LEFT JOIN tagok t ON t.buli_id = b.buli_id
+       WHERE b.felhasznalo_id = ? OR t.felhasznalo_id = ?
+       ORDER BY b.buli_datum ASC`,
+      [felhasznaloId, felhasznaloId]
+    );
+    res.json(sorok);
+  } catch (hiba) {
+    console.error(hiba);
+    res.status(500).json({ error: "Szerverhiba a felhasznalo bulijainak lekerdezesekor." });
+  }
+});
+
 router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
