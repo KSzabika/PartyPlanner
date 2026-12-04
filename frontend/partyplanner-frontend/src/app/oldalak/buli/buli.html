@@ -1,0 +1,37 @@
+<app-fejlec [meghivoKod]="buli.hasValue() ? buli.value().meghivo_kod : undefined" />
+
+<!-- Fülek -->
+<nav class="fulek">
+  @for (f of fulek; track f.utvonal) {
+    <a [routerLink]="f.utvonal" routerLinkActive="aktiv" ariaCurrentWhenActive="page">{{ f.cim }}</a>
+  }
+</nav>
+
+<main class="oldal">
+  @if (buli.isLoading()) {
+    <p class="uzenet">Buli betöltése…</p>
+  }
+
+  @if (buli.error()) {
+    <div class="kartya">
+      <p class="hiba">Nem található a buli.</p>
+      <a class="gomb" routerLink="/bulik">← Vissza a bulijaimhoz</a>
+    </div>
+  }
+
+  @if (buli.hasValue()) {
+    <div class="buli-fej">
+      <a class="vissza" routerLink="/bulik">← Bulijaim</a>
+      <h1>{{ buli.value().buli_nev }}</h1>
+      <p class="halvany">
+        📅 {{ buli.value().buli_datum | date: 'yyyy. MM. dd.' }}
+        @if (buli.value().buli_helyszin) {
+          · 📍 {{ buli.value().buli_helyszin }}
+        }
+      </p>
+    </div>
+
+    <!-- Fül tartalma -->
+    <router-outlet />
+  }
+</main>

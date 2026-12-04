@@ -1,0 +1,43 @@
+<div class="oldal-fej">
+  <h2>Résztvevők</h2>
+  <button class="gomb gomb-lila meghivas" disabled>+ Meghívás</button>
+</div>
+
+@if (tagok.isLoading()) {
+  <p class="uzenet">Résztvevők betöltése…</p>
+}
+
+@if (tagok.error()) {
+  <p class="hiba">Nem sikerült betölteni a résztvevőket.</p>
+  <button class="gomb" (click)="tagok.reload()">Újrapróbálás</button>
+}
+
+@if (tagok.hasValue() && !tagok.isLoading()) {
+  <div class="kartya">
+    <p class="osszesito">
+      <span class="cimke cimke-zold">{{ osszesito().elfogadta }} elfogadta</span>
+      <span class="cimke cimke-sarga">{{ osszesito().talan }} talán</span>
+      <span class="cimke cimke-piros">{{ osszesito().nemMegy }} nem megy</span>
+      <span class="cimke cimke-szurke">{{ osszesito().nincsValasz }} nincs válasz</span>
+    </p>
+
+    <ul class="lista">
+      @for (t of tagok.value(); track t.tagok_id) {
+        @let cimke = statuszCimke(t.tagok_statusz);
+        <li>
+          <span class="monogram">{{ monogram(t.felhasznalo_nev) }}</span>
+          <div class="kitolt">
+            <strong>{{ t.felhasznalo_nev }}</strong>
+            @if (t.tagok_szervezo === 1) {
+              <span class="cimke cimke-lila">Szervező</span>
+            }
+            <div class="halvany">{{ t.felhasznalo_email }}</div>
+          </div>
+          <span class="cimke" [class]="cimke.osztaly">{{ cimke.szoveg }}</span>
+        </li>
+      } @empty {
+        <li class="uzenet">Ennek a bulinak még nincsenek résztvevői.</li>
+      }
+    </ul>
+  </div>
+}

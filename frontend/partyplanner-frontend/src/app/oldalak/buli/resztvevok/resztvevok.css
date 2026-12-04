@@ -1,0 +1,17 @@
+.osszesito {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.kitolt .cimke {
+  margin-left: 8px;
+}
+
+/* Mobil / nagy képernyő */
+@media (max-width: 600px) {
+  .meghivas {
+    display: none;
+  }
+}

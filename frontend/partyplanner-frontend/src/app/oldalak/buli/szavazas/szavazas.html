@@ -1,0 +1,44 @@
+<div class="oldal-fej">
+  <h2>Szavazás</h2>
+</div>
+
+@if (etelital.isLoading()) {
+  <p class="uzenet">Szavazások betöltése…</p>
+}
+
+@if (etelital.error()) {
+  <p class="hiba">Nem sikerült betölteni a szavazásokat.</p>
+  <button class="gomb" (click)="etelital.reload()">Újrapróbálás</button>
+}
+
+@if (etelital.hasValue() && !etelital.isLoading()) {
+  <div class="ket-oszlop">
+    @for (t of teruletek(); track t.cim) {
+      <section class="kartya">
+        <div class="kartya-fej">
+          <h3>{{ t.ikon }} {{ t.cim }}</h3>
+          <button class="gomb" disabled>+ Új opció</button>
+        </div>
+
+        @for (e of t.lehetosegek; track e.etel_ital_lehetoseg_id; let elso = $first) {
+          <div class="opcio">
+            <div class="sor">
+              <span>
+                {{ e.etel_ital_nev }}
+                @if (elso && e.igen_szavazatok > 0) {
+                  <span class="cimke cimke-lila">Vezet</span>
+                }
+              </span>
+              <strong>{{ e.igen_szavazatok }} szavazat</strong>
+            </div>
+            <div class="sav">
+              <div class="sav-kitoltes" [style.width.%]="szazalek(e.igen_szavazatok, t.osszes)"></div>
+            </div>
+          </div>
+        } @empty {
+          <p class="uzenet">Még nincs {{ t.cim.toLowerCase() }}-lehetőség.</p>
+        }
+      </section>
+    }
+  </div>
+}

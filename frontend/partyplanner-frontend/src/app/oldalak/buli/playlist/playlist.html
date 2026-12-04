@@ -1,0 +1,40 @@
+<div class="oldal-fej">
+  <h2>Playlist</h2>
+</div>
+
+@if (zenek.isLoading()) {
+  <p class="uzenet">Zenék betöltése…</p>
+}
+
+@if (zenek.error()) {
+  <p class="hiba">Nem sikerült betölteni a zenéket.</p>
+  <button class="gomb" (click)="zenek.reload()">Újrapróbálás</button>
+}
+
+@if (zenek.hasValue() && !zenek.isLoading()) {
+  <div class="kartya">
+    <label class="cimsor" for="mufaj">Zenei műfaj</label>
+    <!-- Műfajválasztó -->
+    <select id="mufaj" #mufajMezo (change)="valasztott.set(mufajMezo.value)">
+      <option value="">Válassz zenei műfajt (mind)</option>
+      @for (m of mufajok(); track m) {
+        <option [value]="m">{{ m }}</option>
+      }
+    </select>
+
+    <ul class="lista">
+      @for (z of lista(); track z.zene_lehetoseg_id) {
+        <li>
+          <span class="borito">🎵</span>
+          <div class="kitolt">
+            <strong>{{ z.zene_mufaj_neve }}</strong>
+            <div class="halvany">{{ z.igen_szavazatok }} igen szavazat</div>
+          </div>
+          <button class="gomb" disabled>👍 Szavazok</button>
+        </li>
+      } @empty {
+        <li class="uzenet">Ehhez a bulihoz még nincs zenei lehetőség.</li>
+      }
+    </ul>
+  </div>
+}

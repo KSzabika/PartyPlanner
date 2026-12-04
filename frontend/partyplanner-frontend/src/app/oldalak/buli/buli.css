@@ -1,0 +1,50 @@
+.fulek {
+  display: flex;
+  gap: 8px;
+  padding: 10px 24px;
+  background: white;
+  border-bottom: 1px solid #e8e5f0;
+  overflow-x: auto;
+}
+
+.fulek a {
+  padding: 7px 14px;
+  border: 1px solid #e8e5f0;
+  border-radius: 8px;
+  color: #6b6880;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.fulek a:hover {
+  color: #7c3aed;
+  border-color: #ddd6fe;
+}
+
+.fulek a.aktiv {
+  background: #7c3aed;
+  border-color: #7c3aed;
+  color: white;
+  font-weight: bold;
+}
+
+.buli-fej h1 {
+  margin: 4px 0;
+  font-size: 30px;
+}
+
+.buli-fej p {
+  margin: 0 0 24px;
+}
+
+.vissza {
+  color: #7c3aed;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+a.gomb {
+  display: inline-block;
+  text-decoration: none;
+}

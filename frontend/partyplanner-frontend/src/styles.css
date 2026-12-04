@@ -1,1 +1,260 @@
-/* You can add global styles to this file, and also import other style files */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #1f1a33;
+  background: #f5f3ff;
+}
+
+/* Elrendezés */
+.oldal {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+.oldal-fej {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.oldal-fej h1,
+.oldal-fej h2 {
+  margin: 0;
+  font-size: 26px;
+}
+
+/* Kártya */
+.kartya {
+  background: white;
+  border: 1px solid #ede9fe;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 6px 18px rgba(76, 29, 149, 0.06);
+}
+
+.kartya h3 {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+
+/* Rács */
+.racs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+/* Mobil / nagy képernyő */
+@media (min-width: 700px) {
+  .racs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobil / nagy képernyő */
+@media (min-width: 1000px) {
+  .racs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Gombok */
+.gomb {
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  border: 1px solid #ddd6fe;
+  background: white;
+  color: #1f1a33;
+}
+
+.gomb:hover:not(:disabled) {
+  border-color: #7c3aed;
+  color: #7c3aed;
+}
+
+.gomb-lila {
+  background: #7c3aed;
+  border-color: #7c3aed;
+  color: white;
+}
+
+.gomb-lila:hover:not(:disabled) {
+  background: #5b21b6;
+  color: white;
+}
+
+.sor {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  color: #6b6880;
+}
+
+.sor strong {
+  color: #1f1a33;
+}
+
+/* Sáv */
+.sav {
+  height: 10px;
+  border-radius: 999px;
+  background: #ede9fe;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.sav-kitoltes {
+  height: 100%;
+  background: linear-gradient(90deg, #7c3aed, #ec4899);
+  transition: width 0.3s;
+}
+
+/* Címkék */
+.cimke {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.cimke-zold { background: #dcfce7; color: #166534; }
+.cimke-sarga { background: #fef9c3; color: #854d0e; }
+.cimke-piros { background: #fee2e2; color: #991b1b; }
+.cimke-szurke { background: #f1f5f9; color: #475569; }
+.cimke-lila { background: #ede9fe; color: #5b21b6; }
+
+/* Monogram */
+.monogram {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ddd6fe;
+  color: #5b21b6;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.uzenet {
+  color: #6b6880;
+}
+
+.hiba {
+  color: #b91c1c;
+}
+
+/* Lista */
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lista li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f0f7;
+}
+
+.lista li:last-child {
+  border-bottom: none;
+}
+
+.kitolt {
+  flex: 1;
+  min-width: 0;
+}
+
+.halvany {
+  color: #6b6880;
+  font-size: 14px;
+}
+
+/* Űrlapok */
+.urlap-oldal {
+  display: flex;
+  justify-content: center;
+  padding: 40px 16px;
+}
+
+.urlap {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.urlap h1 {
+  margin: 0 0 12px;
+  font-size: 26px;
+}
+
+.mezo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: #6b6880;
+}
+
+.mezo input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #ddd6fe;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.mezo input:focus {
+  outline: 2px solid #7c3aed;
+  border-color: #7c3aed;
+}
+
+.hibauzenet {
+  margin: 2px 0 0;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.teljes {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.kozep {
+  text-align: center;
+  margin: 8px 0 0;
+}
+
+.urlap hr {
+  width: 100%;
+  border: none;
+  border-top: 1px solid #ede9fe;
+  margin: 12px 0 4px;
+}
+
+.urlap a {
+  color: #7c3aed;
+  font-weight: bold;
+}

@@ -1,0 +1,55 @@
+<div class="oldal-fej">
+  <h2>Teendők</h2>
+  <button class="gomb gomb-lila" disabled>+ Új teendő</button>
+</div>
+
+@if (teendok.isLoading()) {
+  <p class="uzenet">Teendők betöltése…</p>
+}
+
+@if (teendok.error()) {
+  <p class="hiba">Nem sikerült betölteni a teendőket.</p>
+  <button class="gomb" (click)="teendok.reload()">Újrapróbálás</button>
+}
+
+@if (teendok.hasValue() && !teendok.isLoading()) {
+  <!-- Mobilon fülek -->
+  <div class="mobil-fulek">
+    @for (o of oszlopok(); track o.kulcs) {
+      <button class="gomb" [class.gomb-lila]="aktivFul() === o.kulcs" (click)="aktivFul.set(o.kulcs)">
+        {{ o.cim }} ({{ o.elemek.length }})
+      </button>
+    }
+  </div>
+
+  <!-- Oszlopok -->
+  <div class="tabla">
+    @for (o of oszlopok(); track o.kulcs) {
+      <section class="oszlop" [class.rejtve-mobilon]="aktivFul() !== o.kulcs">
+        <h4>{{ o.cim }} <span class="db">{{ o.elemek.length }}</span></h4>
+
+        @for (t of o.elemek; track t.teendo_id) {
+          <div class="teendo" [class.kesz]="t.teendo_statusz === 1">
+            <strong>{{ t.teendo_statusz === 1 ? '✔ ' : '' }}{{ t.teendo_nev }}</strong>
+
+            @if (t.teendo_hatarido) {
+              <div class="halvany">⏰ {{ t.teendo_hatarido | date: 'yyyy. MM. dd. HH:mm' }}</div>
+            }
+
+            @let nev = felelos(t.tagok_id);
+            <div class="felelos">
+              @if (nev) {
+                <span class="monogram kicsi">{{ monogram(nev) }}</span>
+                <span class="halvany">{{ nev }}</span>
+              } @else {
+                <span class="halvany">Még senki nem vállalta</span>
+              }
+            </div>
+          </div>
+        } @empty {
+          <p class="uzenet ures">Nincs ilyen teendő.</p>
+        }
+      </section>
+    }
+  </div>
+}

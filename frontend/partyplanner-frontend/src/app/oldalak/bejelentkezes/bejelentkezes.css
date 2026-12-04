@@ -1,0 +1,16 @@
+.jelszo-sor {
+  display: flex;
+  gap: 6px;
+}
+
+.jelszo-sor input {
+  flex: 1;
+}
+
+.szem {
+  width: 44px;
+  border: 1px solid #ddd6fe;
+  border-radius: 10px;
+  background: white;
+  cursor: pointer;
+}

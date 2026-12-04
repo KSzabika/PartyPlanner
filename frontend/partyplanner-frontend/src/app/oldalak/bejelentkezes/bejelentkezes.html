@@ -1,0 +1,50 @@
+<app-fejlec />
+
+<main class="urlap-oldal">
+  <!-- Űrlap -->
+  <form class="kartya urlap" [formRoot]="belepesForm">
+    <h1>Bejelentkezés</h1>
+
+    <label class="mezo">
+      <span>E-mail</span>
+      <input type="email" autocomplete="email" [formField]="belepesForm.email" />
+    </label>
+    @if (belepesForm.email().touched()) {
+      @for (hiba of belepesForm.email().errors(); track hiba.kind) {
+        <p class="hibauzenet">{{ hiba.message }}</p>
+      }
+    }
+
+    <label class="mezo">
+      <span>Jelszó</span>
+      <div class="jelszo-sor">
+        <input
+          [type]="jelszoLatszik() ? 'text' : 'password'"
+          autocomplete="current-password"
+          [formField]="belepesForm.jelszo"
+        />
+        <button
+          type="button"
+          class="szem"
+          [attr.aria-label]="jelszoLatszik() ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'"
+          (click)="jelszoLatszik.set(!jelszoLatszik())"
+        >
+          {{ jelszoLatszik() ? '🙈' : '👁' }}
+        </button>
+      </div>
+    </label>
+    @if (belepesForm.jelszo().touched()) {
+      @for (hiba of belepesForm.jelszo().errors(); track hiba.kind) {
+        <p class="hibauzenet">{{ hiba.message }}</p>
+      }
+    }
+
+    <button type="submit" class="gomb gomb-lila teljes" [disabled]="belepesForm().submitting()">
+      {{ belepesForm().submitting() ? 'Belépés…' : 'Belépés' }}
+    </button>
+
+    <p class="kozep halvany">Elfelejtetted a jelszavad?</p>
+    <hr />
+    <p class="kozep">Nincs még fiókod? <a routerLink="/regisztracio">Regisztrálj</a></p>
+  </form>
+</main>

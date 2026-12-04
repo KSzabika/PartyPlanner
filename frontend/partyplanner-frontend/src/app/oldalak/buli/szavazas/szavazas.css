@@ -1,0 +1,31 @@
+.ket-oszlop {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+/* Mobil / nagy képernyő */
+@media (min-width: 700px) {
+  .ket-oszlop {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.kartya-fej {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.kartya-fej h3 {
+  margin: 0;
+}
+
+.opcio {
+  margin-bottom: 8px;
+}
+
+.opcio .cimke {
+  margin-left: 6px;
+}

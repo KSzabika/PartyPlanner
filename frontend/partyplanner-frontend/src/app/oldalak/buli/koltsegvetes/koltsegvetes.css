@@ -1,0 +1,54 @@
+.elrendezes {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 18px;
+}
+
+.jobb {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.kartya-fej {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.kartya-fej h3 {
+  margin: 0;
+}
+
+.osszesen {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 2px solid #ede9fe;
+}
+
+.teljes {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.elosztas {
+  margin: 12px 0 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: #f5f3ff;
+}
+
+.sav.vekony {
+  height: 6px;
+  margin-top: 0;
+}
+
+/* Mobil / nagy képernyő */
+@media (min-width: 900px) {
+  .elrendezes {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    align-items: start;
+  }
+}

@@ -1,0 +1,35 @@
+<a class="kartya buli-kartya" [routerLink]="['/buli', buli().buli_id]">
+  <h3>{{ buli().buli_nev }}</h3>
+  <p class="halvany">
+    📅 {{ buli().buli_datum | date: 'yyyy. MM. dd.' }}
+    @if (buli().buli_helyszin) {
+      · 📍 {{ buli().buli_helyszin }}
+    }
+  </p>
+
+  <div class="sor">
+    <span>Résztvevők</span>
+    <strong>{{ tagok.isLoading() ? '…' : elfogadta() + ' / ' + tagokSzama() + ' fő' }}</strong>
+  </div>
+
+  <div class="sor">
+    <span>Hátralévő idő</span>
+    <strong>
+      {{ hatralevoNapok() > 0 ? hatralevoNapok() + ' nap' : hatralevoNapok() === 0 ? 'Ma lesz! 🎉' : 'Lezajlott' }}
+    </strong>
+  </div>
+
+  <div class="sor">
+    <span>Költségkeret</span>
+    @if (osszesites.hasValue()) {
+      <strong>
+        {{ osszesites.value().teljes_befizetett }} Ft / {{ osszesites.value().teljes_koltseg }} Ft
+      </strong>
+    } @else {
+      <strong>…</strong>
+    }
+  </div>
+  <div class="sav">
+    <div class="sav-kitoltes" [style.width.%]="befizetesSzazalek()"></div>
+  </div>
+</a>

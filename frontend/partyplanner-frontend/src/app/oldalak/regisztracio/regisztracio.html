@@ -1,0 +1,55 @@
+<app-fejlec />
+
+<main class="urlap-oldal">
+  <!-- Űrlap -->
+  <form class="kartya urlap" [formRoot]="regForm">
+    <h1>Regisztráció</h1>
+
+    <label class="mezo">
+      <span>Felhasználónév</span>
+      <input autocomplete="username" [formField]="regForm.nev" />
+    </label>
+    @if (regForm.nev().touched()) {
+      @for (hiba of regForm.nev().errors(); track hiba.kind) {
+        <p class="hibauzenet">{{ hiba.message }}</p>
+      }
+    }
+
+    <label class="mezo">
+      <span>E-mail</span>
+      <input type="email" autocomplete="email" [formField]="regForm.email" />
+    </label>
+    @if (regForm.email().touched()) {
+      @for (hiba of regForm.email().errors(); track hiba.kind) {
+        <p class="hibauzenet">{{ hiba.message }}</p>
+      }
+    }
+
+    <label class="mezo">
+      <span>Jelszó</span>
+      <input type="password" autocomplete="new-password" [formField]="regForm.jelszo" />
+    </label>
+    @if (regForm.jelszo().touched()) {
+      @for (hiba of regForm.jelszo().errors(); track hiba.kind) {
+        <p class="hibauzenet">{{ hiba.message }}</p>
+      }
+    }
+
+    <label class="mezo">
+      <span>Jelszó megerősítése</span>
+      <input type="password" autocomplete="new-password" [formField]="regForm.jelszoUjra" />
+    </label>
+    @if (regForm.jelszoUjra().touched()) {
+      @for (hiba of regForm.jelszoUjra().errors(); track hiba.kind) {
+        <p class="hibauzenet">{{ hiba.message }}</p>
+      }
+    }
+
+    <button type="submit" class="gomb gomb-lila teljes" [disabled]="regForm().submitting()">
+      {{ regForm().submitting() ? 'Regisztráció…' : 'Regisztráció' }}
+    </button>
+
+    <hr />
+    <p class="kozep">Már van fiókod? <a routerLink="/bejelentkezes">Jelentkezz be</a></p>
+  </form>
+</main>

@@ -1,0 +1,28 @@
+.cimsor {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: bold;
+}
+
+select {
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid #ddd6fe;
+  border-radius: 10px;
+  font-size: 15px;
+  background: white;
+}
+
+.borito {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ddd6fe, #fbcfe8);
+  font-size: 22px;
+}

@@ -1,12 +1,14 @@
 import { Component, signal } from '@angular/core';
 
+import { RouterLink } from '@angular/router';
+
 interface Funkcio {
   ikon: string;
   cim: string;
 }
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-kezdolap',
   styleUrl: './kezdolap.css',
   templateUrl: './kezdolap.html',

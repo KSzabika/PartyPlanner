@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { Kezdolap } from './oldalak/kezdolap/kezdolap';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [Kezdolap],
+  imports: [RouterOutlet],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css',

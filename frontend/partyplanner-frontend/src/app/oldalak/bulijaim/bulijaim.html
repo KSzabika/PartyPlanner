@@ -1,0 +1,41 @@
+<app-fejlec />
+
+<main class="oldal">
+  <div class="oldal-fej">
+    <h1>Bulijaim</h1>
+    <div class="gombok">
+      <button class="gomb" disabled>Csatlakozás kóddal</button>
+      <button class="gomb gomb-lila" disabled>+ Új buli</button>
+    </div>
+  </div>
+
+  @if (bulik.isLoading()) {
+    <p class="uzenet">Bulik betöltése…</p>
+  }
+
+  @if (bulik.error()) {
+    <div class="kartya">
+      <p class="hiba">Nem sikerült betölteni a bulikat.</p>
+      <button class="gomb" (click)="bulik.reload()">Újrapróbálás</button>
+    </div>
+  }
+
+  @if (bulik.hasValue() && !bulik.isLoading()) {
+    <div class="racs">
+      <!-- Bulik -->
+      @for (b of bulik.value(); track b.buli_id) {
+        <app-buli-kartya [buli]="b" />
+      } @empty {
+        <div class="kartya ures">
+          <div class="ures-ikon">🎈</div>
+          <h3>Még nincs egy bulid sem</h3>
+          <p class="halvany">Hozz létre egy újat, vagy csatlakozz egy meglévőhöz meghívókóddal!</p>
+          <div class="gombok">
+            <button class="gomb gomb-lila" disabled>+ Új buli</button>
+            <button class="gomb" disabled>Csatlakozás kóddal</button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</main>

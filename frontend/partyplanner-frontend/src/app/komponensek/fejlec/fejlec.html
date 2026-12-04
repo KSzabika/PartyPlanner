@@ -1,0 +1,25 @@
+<header class="fejlec">
+  <a class="logo" [routerLink]="authStore.bejelentkezve() ? '/bulik' : '/'">
+    <span class="logo-ikon">🎈</span> PartyPlanner
+  </a>
+
+  <div class="jobb">
+    @if (meghivoKod()) {
+      <span class="meghivo">
+        🔑 <span class="felirat">Meghívókód:</span> <strong>{{ meghivoKod() }}</strong>
+      </span>
+    }
+
+    <!-- Felhasználó -->
+    @let f = authStore.felhasznalo();
+    @if (f) {
+      <span class="felhasznalo">
+        <span class="monogram">{{ monogram(f.felhasznalo_nev) }}</span>
+        <span class="felirat">{{ f.felhasznalo_nev }}</span>
+      </span>
+      <button class="gomb" (click)="kilep()">Kijelentkezés</button>
+    } @else {
+      <a class="gomb" routerLink="/bejelentkezes">Belépés</a>
+    }
+  </div>
+</header>

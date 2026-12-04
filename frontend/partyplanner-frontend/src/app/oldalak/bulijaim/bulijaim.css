@@ -1,0 +1,28 @@
+.gombok {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ures {
+  grid-column: 1 / -1;
+  max-width: 480px;
+  margin: 40px auto;
+  text-align: center;
+}
+
+.ures .gombok {
+  justify-content: center;
+}
+
+.ures-ikon {
+  font-size: 48px;
+}
+
+/* Mobil / nagy képernyő */
+@media (max-width: 600px) {
+  .oldal-fej .gombok {
+    width: 100%;
+    flex-direction: column-reverse;
+  }
+}

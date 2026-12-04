@@ -1,0 +1,112 @@
+<div class="oldal-fej">
+  <h2>Áttekintés</h2>
+</div>
+
+<div class="racs">
+  <!-- Résztvevők -->
+  <a class="kartya osszefoglalo" routerLink="../resztvevok">
+    <h3>👥 Résztvevők</h3>
+    @if (tagok.isLoading()) {
+      <p class="uzenet">Betöltés…</p>
+    } @else if (tagok.hasValue()) {
+      <div class="monogramok">
+        @for (t of tagok.value().slice(0, 6); track t.tagok_id) {
+          <span class="monogram">{{ monogram(t.felhasznalo_nev) }}</span>
+        }
+        @if (tagok.value().length > 6) {
+          <span class="monogram">+{{ tagok.value().length - 6 }}</span>
+        }
+      </div>
+      <p class="halvany">{{ elfogadta() }} / {{ tagok.value().length }} fő jelezte, hogy ott lesz</p>
+    } @else {
+      <p class="hiba">Nem sikerült betölteni.</p>
+    }
+  </a>
+
+  <!-- Költségvetés -->
+  <a class="kartya osszefoglalo" routerLink="../koltsegvetes">
+    <h3>💰 Költségvetés</h3>
+    @if (osszesites.hasValue()) {
+      <p class="halvany">
+        {{ osszesites.value().teljes_befizetett }} Ft / {{ osszesites.value().teljes_koltseg }} Ft
+        befizetve
+      </p>
+      <div class="sav">
+        <div class="sav-kitoltes" [style.width.%]="befizetesSzazalek()"></div>
+      </div>
+      <p class="halvany">Hátralék: {{ osszesites.value().hatralek }} Ft</p>
+    } @else if (osszesites.error()) {
+      <p class="hiba">Nem sikerült betölteni.</p>
+    } @else {
+      <p class="uzenet">Betöltés…</p>
+    }
+  </a>
+
+  <!-- Teendők -->
+  <a class="kartya osszefoglalo" routerLink="../teendok">
+    <h3>📝 Teendők</h3>
+    @if (teendok.hasValue()) {
+      <ul class="pipalista">
+        @for (t of teendok.value().slice(0, 3); track t.teendo_id) {
+          <li [class.kesz]="t.teendo_statusz === 1">
+            {{ t.teendo_statusz === 1 ? '☑' : '☐' }} {{ t.teendo_nev }}
+          </li>
+        } @empty {
+          <li class="uzenet">Nincs még teendő.</li>
+        }
+      </ul>
+      <p class="halvany">{{ keszTeendok() }} / {{ teendok.value().length }} kész</p>
+    } @else {
+      <p class="uzenet">Betöltés…</p>
+    }
+  </a>
+
+  <!-- Szavazás -->
+  <a class="kartya osszefoglalo" routerLink="../szavazas">
+    <h3>🍕 Szavazás</h3>
+    @if (etelital.hasValue()) {
+      <p class="halvany">{{ etelital.value().length }} étel- és italopció</p>
+      @let etel = vezetoEtel();
+      @if (etel) {
+        <p>Jelenleg vezet: <strong>{{ etel.etel_ital_nev }}</strong> ({{ etel.igen_szavazatok }} szavazat)</p>
+      }
+    } @else {
+      <p class="uzenet">Betöltés…</p>
+    }
+  </a>
+
+  <!-- Playlist -->
+  <a class="kartya osszefoglalo" routerLink="../playlist">
+    <h3>🎵 Playlist</h3>
+    @if (zenek.hasValue()) {
+      <p class="halvany">{{ zenek.value().length }} zenei műfaj a listán</p>
+      @let zene = vezetoZene();
+      @if (zene) {
+        <p>Kedvenc: <strong>{{ zene.zene_mufaj_neve }}</strong> ({{ zene.igen_szavazatok }} szavazat)</p>
+      }
+    } @else {
+      <p class="uzenet">Betöltés…</p>
+    }
+  </a>
+
+  <!-- Napló -->
+  <section class="kartya">
+    <h3>🕓 Legutóbbi események</h3>
+    @if (naplo.isLoading()) {
+      <p class="uzenet">Betöltés…</p>
+    } @else if (naplo.error()) {
+      <p class="hiba">Nem sikerült betölteni a naplót.</p>
+    } @else if (naplo.hasValue()) {
+      <ul class="naplo">
+        @for (n of naplo.value().slice(0, 5); track n.naplo_id) {
+          <li>
+            <span class="halvany">{{ n.datum | date: 'MM. dd. HH:mm' }}</span>
+            {{ n.leiras }}
+          </li>
+        } @empty {
+          <li class="uzenet">Még nem történt semmi.</li>
+        }
+      </ul>
+    }
+  </section>
+</div>
