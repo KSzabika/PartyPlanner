@@ -46,7 +46,7 @@
         }
 
         @for (e of t.lehetosegek; track e.etel_ital_lehetoseg_id) {
-          <div class="opcio">
+          <div class="opcio" [class.nyero]="$first && e.igen_szavazatok > 0">
             <div class="sor">
               <span>
                 {{ e.etel_ital_nev }}
