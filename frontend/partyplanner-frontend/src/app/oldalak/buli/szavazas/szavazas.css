@@ -53,3 +53,19 @@
   padding: 5px 10px;
   font-size: 13px;
 }
+
+/* Opciók a látványterv szerint */
+.opcio {
+  border-radius: 16px;
+  border: 1px solid var(--keret);
+  background: var(--felulet-2);
+}
+
+.opcio:first-of-type {
+  border-color: var(--sarga);
+  box-shadow: inset 4px 0 0 var(--sarga);
+}
+
+.opcio .sav-kitoltes {
+  background: linear-gradient(90deg, var(--sarga), var(--rozsa));
+}

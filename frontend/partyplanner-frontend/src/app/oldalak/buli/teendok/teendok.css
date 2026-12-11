@@ -133,3 +133,21 @@
     display: block;
   }
 }
+
+/* Kanban a látványterv szerint */
+.oszlop {
+  border-radius: 22px;
+  background: var(--felulet);
+  border: 1px solid var(--keret);
+}
+
+.teendo {
+  border-radius: 14px;
+  border: 1px solid var(--keret);
+  background: var(--felulet-2);
+  transition: transform 0.15s;
+}
+
+.teendo:hover {
+  transform: translateY(-2px) rotate(-0.5deg);
+}
