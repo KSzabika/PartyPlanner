@@ -362,3 +362,22 @@ input, select, textarea {
 .sav {
   height: 12px;
 }
+
+/* Űrlapmezők a látványterv szerint */
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  border: 1px solid var(--keret);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 15px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--lila);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--lila) 25%, transparent);
+}
