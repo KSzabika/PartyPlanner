@@ -381,3 +381,31 @@ textarea:focus {
   border-color: var(--lila);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--lila) 25%, transparent);
 }
+
+/* Belépés / regisztráció a látványterv szerint */
+.urlap-oldal .kartya {
+  position: relative;
+  overflow: hidden;
+  padding-top: 34px;
+  border-radius: 28px;
+}
+
+.urlap-oldal .kartya::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 8px;
+  background: linear-gradient(90deg, #7c3aed, #ec4899, #fde047);
+}
+
+.urlap-oldal h1,
+.urlap-oldal h2 {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.urlap-oldal .gomb-lila {
+  width: 100%;
+  padding: 13px;
+}
