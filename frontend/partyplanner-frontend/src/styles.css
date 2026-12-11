@@ -315,3 +315,50 @@ input, select, textarea {
   color: var(--lila);
   font-weight: bold;
 }
+
+/* Kártyák a látványterv szerint */
+.kartya {
+  border-radius: 26px;
+  padding: 22px 24px;
+}
+
+.kartya h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.kartya h3::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--lila), var(--rozsa));
+}
+
+.oldal-fej h1,
+.oldal-fej h2 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.racs > .kartya:nth-child(3n + 2) h3::before {
+  background: var(--sarga);
+}
+
+.racs > .kartya:nth-child(3n) h3::before {
+  background: var(--menta);
+}
+
+.monogram {
+  border-radius: 12px;
+}
+
+.sav {
+  height: 12px;
+}
