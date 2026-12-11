@@ -166,3 +166,20 @@
 a.gomb {
   text-decoration: none;
 }
+
+/* Playlist a látványterv szerint */
+.talalat {
+  border-radius: 16px;
+  border: 1px solid var(--keret);
+  background: var(--felulet-2);
+  transition: transform 0.15s;
+}
+
+.talalat:hover {
+  transform: translateY(-2px);
+  border-color: var(--rozsa);
+}
+
+.sav-kitoltes {
+  background: linear-gradient(90deg, #7c3aed, #f472b6);
+}
