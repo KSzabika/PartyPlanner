@@ -59,13 +59,20 @@
   border-radius: 16px;
   border: 1px solid var(--keret);
   background: var(--felulet-2);
+  padding: 14px 16px;
+  margin-bottom: 10px;
 }
 
 .opcio.nyero {
   border-color: var(--sarga);
   box-shadow: inset 4px 0 0 var(--sarga);
+  padding-left: 20px;
 }
 
 .opcio .sav-kitoltes {
   background: linear-gradient(90deg, var(--sarga), var(--rozsa));
+}
+
+.opcio .sav {
+  margin: 12px 0 0;
 }
