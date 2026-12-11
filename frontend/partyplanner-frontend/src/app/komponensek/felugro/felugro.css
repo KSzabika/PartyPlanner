@@ -1,0 +1,47 @@
+.hatter {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(31, 26, 51, 0.45);
+}
+
+.ablak {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  transform: translate(-50%, -50%);
+}
+
+.ablak-fej {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.ablak-fej h3 {
+  margin: 0;
+}
+
+.bezar-gomb {
+  border: none;
+  background: none;
+  font-size: 18px;
+  color: #6b6880;
+  cursor: pointer;
+}
+
+.bezar-gomb:hover {
+  color: #7c3aed;
+}
+
+/* Görgethető */
+.ablak-tartalom {
+  overflow-y: auto;
+}

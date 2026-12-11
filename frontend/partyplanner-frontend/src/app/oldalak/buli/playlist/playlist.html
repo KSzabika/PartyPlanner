@@ -2,39 +2,114 @@
   <h2>Playlist</h2>
 </div>
 
-@if (zenek.isLoading()) {
-  <p class="uzenet">Zenék betöltése…</p>
-}
-
-@if (zenek.error()) {
-  <p class="hiba">Nem sikerült betölteni a zenéket.</p>
-  <button class="gomb" (click)="zenek.reload()">Újrapróbálás</button>
-}
-
-@if (zenek.hasValue() && !zenek.isLoading()) {
-  <div class="kartya">
-    <label class="cimsor" for="mufaj">Zenei műfaj</label>
-    <!-- Műfajválasztó -->
-    <select id="mufaj" #mufajMezo (change)="valasztott.set(mufajMezo.value)">
-      <option value="">Válassz zenei műfajt (mind)</option>
-      @for (m of mufajok(); track m) {
-        <option [value]="m">{{ m }}</option>
-      }
-    </select>
-
-    <ul class="lista">
-      @for (z of lista(); track z.zene_lehetoseg_id) {
-        <li>
-          <span class="borito">🎵</span>
-          <div class="kitolt">
-            <strong>{{ z.zene_mufaj_neve }}</strong>
-            <div class="halvany">{{ z.igen_szavazatok }} igen szavazat</div>
-          </div>
-          <button class="gomb" disabled>👍 Szavazok</button>
-        </li>
-      } @empty {
-        <li class="uzenet">Ehhez a bulihoz még nincs zenei lehetőség.</li>
-      }
-    </ul>
+<!-- Dalok: Deezer keresés + szavazás -->
+<div class="kartya">
+  <div class="kartya-fej">
+    <h3>Dalok</h3>
+    <span class="halvany">Keresés: Deezer</span>
   </div>
-}
+
+  @if (sajatTag()) {
+    <div class="kereso">
+      <input
+        type="search"
+        placeholder="Keress dalra vagy albumra…"
+        [value]="keresoSzoveg()"
+        (input)="keresesGepeles($any($event.target).value)"
+        (keydown.escape)="keresesBezar()"
+      />
+      @if (keresesFolyamatban()) {
+        <span class="kereso-allapot halvany">Keresés…</span>
+      }
+    </div>
+  }
+
+  @if (dalHiba()) {
+    <p class="hiba">{{ dalHiba() }}</p>
+  }
+
+  @if (talalatok(); as t) {
+    <div class="talalatok">
+      @for (csoport of [{ cim: 'Dalok', elemek: t.dalok }, { cim: 'Albumok', elemek: t.albumok }]; track csoport.cim) {
+        @if (csoport.elemek.length) {
+          <div class="talalat-cim">{{ csoport.cim }}</div>
+          @for (e of csoport.elemek; track e.forras_id) {
+            <div class="talalat">
+              @if (e.borito_url) {
+                <img class="borito-kep kicsi" [src]="e.borito_url" alt="" />
+              } @else {
+                <span class="borito kicsi">{{ e.dal_tipus === 'album' ? '💿' : '🎵' }}</span>
+              }
+              <div class="kitolt">
+                <strong>{{ e.dal_cim }}</strong>
+                <div class="halvany">{{ e.dal_eloado }}</div>
+              </div>
+              @if (marRajta(e)) {
+                <span class="cimke cimke-szurke">Már a listán</span>
+              } @else {
+                <button class="gomb gomb-lila kicsi-gomb" [disabled]="folyamatban()" (click)="hozzaad(e)">
+                  + Hozzáadás
+                </button>
+              }
+            </div>
+          }
+        }
+      }
+      @if (!t.dalok.length && !t.albumok.length) {
+        <p class="uzenet">Nincs találat.</p>
+      }
+    </div>
+  }
+
+  @if (dalok.error()) {
+    <p class="hiba">Nem sikerült betölteni a dalokat.</p>
+    <button class="gomb" (click)="dalok.reload()">Újrapróbálás</button>
+  }
+
+  <ul class="lista">
+    @for (d of dalLista(); track d.dal_id; let i = $index) {
+      <li>
+        <span class="helyezes">{{ i + 1 }}</span>
+        @if (d.borito_url) {
+          <img class="borito-kep" [src]="d.borito_url" alt="" />
+        } @else {
+          <span class="borito">{{ d.dal_tipus === 'album' ? '💿' : '🎵' }}</span>
+        }
+        <div class="kitolt">
+          <strong>{{ d.dal_cim }}</strong>
+          @if (d.dal_tipus === 'album') {
+            <span class="cimke cimke-szurke">Album</span>
+          }
+          <div class="halvany">
+            {{ d.dal_eloado }}
+            @if (d.hozzaado_nev) {
+              · {{ d.hozzaado_nev }} adta hozzá
+            }
+          </div>
+          <div class="halvany">{{ d.igen_szavazatok }} szavazat</div>
+          <div class="sav vekony">
+            <div class="sav-kitoltes" [style.width.%]="szazalek(d.igen_szavazatok, dalOsszes())"></div>
+          </div>
+        </div>
+        <div class="dal-gombok">
+          @if (d.dal_url) {
+            <a class="gomb kicsi-gomb g-deezer" [href]="d.dal_url" target="_blank" rel="noopener" title="Meghallgatás Deezer-en">▶ Deezer</a>
+          }
+          <a class="gomb kicsi-gomb g-spotify" [href]="spotifyLink(d)" target="_blank" rel="noopener" title="Keresés Spotify-on">Spotify</a>
+          @if (sajatTag()) {
+            <button class="gomb kicsi-gomb g-szavaz" [class.gomb-lila]="d.sajat_szavazat" [disabled]="folyamatban()" (click)="dalSzavaz(d)">
+              {{ d.sajat_szavazat ? '✔ Szavaztál' : '👍 Szavazok' }}
+            </button>
+          }
+          @if (torolheto(d)) {
+            <button class="gomb kicsi-gomb g-torol" [disabled]="folyamatban()" (click)="torol(d)" title="Törlés">✕</button>
+          }
+        </div>
+      </li>
+    } @empty {
+      @if (dalok.hasValue()) {
+        <li class="uzenet">Még nincs dal a playlisten. Keress rá egyre fent!</li>
+      }
+    }
+  </ul>
+</div>

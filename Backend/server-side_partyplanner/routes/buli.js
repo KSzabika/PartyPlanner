@@ -126,10 +126,58 @@ router.put("/:id", async (req, res) => {
   }
 });
 
+// egyenlo elosztas ki/be
+router.put("/:id/elosztas", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { buli_egyenlo_elosztas } = req.body;
 
+    if (buli_egyenlo_elosztas === undefined) {
+      return res.status(400).json({ error: "A buli_egyenlo_elosztas mezo kotelezo!" });
+    }
+
+    const [eredmeny] = await pool.query(
+      "UPDATE buli SET buli_egyenlo_elosztas = ? WHERE buli_id = ?",
+      [buli_egyenlo_elosztas ? 1 : 0, id]
+    );
+
+    if (eredmeny.affectedRows === 0) {
+      return res.status(404).json({ error: "A buli nem talalhato!" });
+    }
+
+    res.json({ buli_id: Number(id), buli_egyenlo_elosztas: buli_egyenlo_elosztas ? 1 : 0 });
+  } catch (hiba) {
+    console.error(hiba);
+    res.status(500).json({ error: "Szerverhiba az elosztas modositasakor." });
+  }
+});
+
+
+// buli torlese (elobb a hozza tartozo sorok)
 router.delete("/:id", async (req, res) => {
   try {
     const { id } = req.params;
+
+    await pool.query(
+      `DELETE s FROM etel_ital_szavazat s
+       JOIN etel_ital_lehetoseg l ON s.etel_ital_lehetoseg_id = l.etel_ital_lehetoseg_id
+       WHERE l.buli_id = ?`,
+      [id]
+    );
+    await pool.query("DELETE FROM etel_ital_lehetoseg WHERE buli_id = ?", [id]);
+    await pool.query(
+      `DELETE s FROM zene_mufaj_szavazas s
+       JOIN zene_lehetosegek zl ON s.zene_lehetoseg_id = zl.zene_lehetoseg_id
+       WHERE zl.buli_id = ?`,
+      [id]
+    );
+    await pool.query("DELETE FROM zene_lehetosegek WHERE buli_id = ?", [id]);
+    await pool.query("DELETE FROM zenek WHERE buli_id = ?", [id]);
+    await pool.query("DELETE FROM teendok WHERE buli_id = ?", [id]);
+    await pool.query("DELETE FROM penzugyek WHERE buli_id = ?", [id]);
+    await pool.query("DELETE FROM naplo WHERE buli_id = ?", [id]);
+    await pool.query("DELETE FROM tagok WHERE buli_id = ?", [id]);
+
     const [eredmeny] = await pool.query("DELETE FROM buli WHERE buli_id = ?", [id]);
 
     if (eredmeny.affectedRows === 0) {

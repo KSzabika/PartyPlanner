@@ -26,14 +26,26 @@
 }
 
 .logo-ikon {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  display: block;
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #7c3aed, #ec4899);
-  font-size: 22px;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+}
+
+/* Színátmenetes logófelirat */
+.logo-szoveg {
+  font-family: 'Segoe UI', Inter, Arial, Helvetica, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #1f1a33;
+}
+
+.logo-atmenet {
+  background: linear-gradient(90deg, #7c3aed, #ec4899);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .gomb {

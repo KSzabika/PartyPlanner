@@ -66,9 +66,17 @@
     <h3>🍕 Szavazás</h3>
     @if (etelital.hasValue()) {
       <p class="halvany">{{ etelital.value().length }} étel- és italopció</p>
-      @let etel = vezetoEtel();
-      @if (etel) {
-        <p>Jelenleg vezet: <strong>{{ etel.etel_ital_nev }}</strong> ({{ etel.igen_szavazatok }} szavazat)</p>
+      @let etelek = vezetoEtel();
+      @if (etelek.length === 1) {
+        <p>Jelenleg vezet: <strong>{{ etelek[0].etel_ital_nev }}</strong> ({{ etelek[0].igen_szavazatok }} szavazat)</p>
+      } @else if (etelek.length > 1) {
+        <p>
+          Holtverseny:
+          @for (e of etelek; track e.etel_ital_lehetoseg_id; let utolso = $last) {
+            <strong>{{ e.etel_ital_nev }}</strong>{{ utolso ? "" : ", " }}
+          }
+          ({{ etelek[0].igen_szavazatok }} szavazat)
+        </p>
       }
     } @else {
       <p class="uzenet">Betöltés…</p>
@@ -78,11 +86,19 @@
   <!-- Playlist -->
   <a class="kartya osszefoglalo" routerLink="../playlist">
     <h3>🎵 Playlist</h3>
-    @if (zenek.hasValue()) {
-      <p class="halvany">{{ zenek.value().length }} zenei műfaj a listán</p>
-      @let zene = vezetoZene();
-      @if (zene) {
-        <p>Kedvenc: <strong>{{ zene.zene_mufaj_neve }}</strong> ({{ zene.igen_szavazatok }} szavazat)</p>
+    @if (dalok.hasValue()) {
+      <p class="halvany">{{ dalok.value().length }} dal a playlisten</p>
+      @let kedvencek = vezetoDal();
+      @if (kedvencek.length === 1) {
+        <p>Kedvenc: <strong>{{ kedvencek[0].dal_cim }}</strong> – {{ kedvencek[0].dal_eloado }} ({{ kedvencek[0].igen_szavazatok }} szavazat)</p>
+      } @else if (kedvencek.length > 1) {
+        <p>
+          Holtverseny:
+          @for (d of kedvencek; track d.dal_id; let utolso = $last) {
+            <strong>{{ d.dal_cim }}</strong>{{ utolso ? "" : ", " }}
+          }
+          ({{ kedvencek[0].igen_szavazatok }} szavazat)
+        </p>
       }
     } @else {
       <p class="uzenet">Betöltés…</p>
@@ -90,23 +106,49 @@
   </a>
 
   <!-- Napló -->
-  <section class="kartya">
+  <button class="kartya osszefoglalo naplo-kartya" (click)="esemenyekLatszik.set(true)">
     <h3>🕓 Legutóbbi események</h3>
     @if (naplo.isLoading()) {
       <p class="uzenet">Betöltés…</p>
     } @else if (naplo.error()) {
       <p class="hiba">Nem sikerült betölteni a naplót.</p>
     } @else if (naplo.hasValue()) {
-      <ul class="naplo">
-        @for (n of naplo.value().slice(0, 5); track n.naplo_id) {
-          <li>
-            <span class="halvany">{{ n.datum | date: 'MM. dd. HH:mm' }}</span>
-            {{ n.leiras }}
-          </li>
+      <!-- Fix méret -->
+      <ul class="naplo rovid">
+        @for (n of naplo.value().slice(0, 3); track n.naplo_id) {
+          <ng-container *ngTemplateOutlet="bejegyzes; context: { $implicit: n }" />
         } @empty {
           <li class="uzenet">Még nem történt semmi.</li>
         }
       </ul>
+      @if (naplo.value().length > 3) {
+        <p class="halvany">Mind a {{ naplo.value().length }} esemény megtekintése →</p>
+      }
     }
-  </section>
+  </button>
 </div>
+
+<!-- Összes esemény -->
+@if (esemenyekLatszik() && naplo.hasValue()) {
+  <app-felugro cim="Események" (bezar)="esemenyekLatszik.set(false)">
+    <ul class="naplo">
+      @for (n of naplo.value(); track n.naplo_id) {
+        <ng-container *ngTemplateOutlet="bejegyzes; context: { $implicit: n }" />
+      } @empty {
+        <li class="uzenet">Még nem történt semmi.</li>
+      }
+    </ul>
+  </app-felugro>
+}
+
+<!-- Egy bejegyzés -->
+<ng-template #bejegyzes let-n>
+  <li>
+    <span class="monogram kicsi">{{ monogram(n.felhasznalo_nev) }}</span>
+    <div>
+      <strong>{{ n.felhasznalo_nev ?? "Ismeretlen" }}</strong>
+      <span class="halvany"> · {{ n.datum | date: "MM. dd. HH:mm" }}</span>
+      <div>{{ n.leiras }}</div>
+    </div>
+  </li>
+</ng-template>

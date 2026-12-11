@@ -10,6 +10,8 @@ import { Szavazas } from './oldalak/buli/szavazas/szavazas';
 import { Zenelista } from './oldalak/buli/playlist/playlist';
 import { Bejelentkezes } from './oldalak/bejelentkezes/bejelentkezes';
 import { Regisztracio } from './oldalak/regisztracio/regisztracio';
+import { UjBuli } from './oldalak/uj-buli/uj-buli';
+import { Csatlakozas } from './oldalak/csatlakozas/csatlakozas';
 import { authGuard, vendegGuard } from './auth/auth-guard';
 
 export const routes: Routes = [
@@ -29,6 +31,13 @@ export const routes: Routes = [
   },
   // Csak belépve
   { path: 'bulik', component: Bulijaim, canActivate: [authGuard], title: 'Bulijaim – PartyPlanner' },
+  { path: 'uj-buli', component: UjBuli, canActivate: [authGuard], title: 'Új buli – PartyPlanner' },
+  {
+    path: 'csatlakozas',
+    component: Csatlakozas,
+    canActivate: [authGuard],
+    title: 'Csatlakozás – PartyPlanner',
+  },
   {
     path: 'buli/:id',
     component: BuliOldal,

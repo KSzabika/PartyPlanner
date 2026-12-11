@@ -1,0 +1,26 @@
+<app-fejlec />
+
+<main class="urlap-oldal">
+  <!-- Űrlap -->
+  <form class="kartya urlap" [formRoot]="kodForm">
+    <h1>Csatlakozás kóddal</h1>
+    <p class="halvany">Írd be a meghívókódot, amit a szervezőtől kaptál.</p>
+
+    <label class="mezo">
+      <span>Meghívókód</span>
+      <input autocomplete="off" [formField]="kodForm.kod" />
+    </label>
+    @if (kodForm.kod().touched()) {
+      @for (hiba of kodForm.kod().errors(); track hiba.kind) {
+        <p class="hibauzenet">{{ hiba.message }}</p>
+      }
+    }
+
+    <button type="submit" class="gomb gomb-lila teljes" [disabled]="kodForm().submitting()">
+      {{ kodForm().submitting() ? 'Csatlakozás…' : 'Csatlakozás' }}
+    </button>
+
+    <hr />
+    <p class="kozep"><a routerLink="/bulik">← Vissza a bulijaimhoz</a></p>
+  </form>
+</main>

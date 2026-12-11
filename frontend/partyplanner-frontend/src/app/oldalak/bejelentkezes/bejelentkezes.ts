@@ -5,6 +5,7 @@ import { form, FormField, FormRoot, required, email } from '@angular/forms/signa
 import { AuthStore } from '../../auth/auth-store';
 import { FelhasznaloApi } from '../../auth/felhasznalo-api';
 import { Fejlec } from '../../komponensek/fejlec/fejlec';
+import { mentesTorles, mentettModell } from '../../segedek';
 
 interface BelepesAdatok {
   email: string;
@@ -26,7 +27,8 @@ export class Bejelentkezes {
 
   protected readonly jelszoLatszik = signal(false);
 
-  protected readonly modell = signal<BelepesAdatok>({ email: '', jelszo: '' });
+  // Frissítéskor megmarad
+  protected readonly modell = mentettModell<BelepesAdatok>('belepes-urlap', { email: '', jelszo: '' }, ['jelszo']);
 
   // Űrlap
   protected readonly belepesForm = form(
@@ -44,6 +46,7 @@ export class Bejelentkezes {
           try {
             const felhasznalo = await firstValueFrom(this.api.bejelentkezes(adatok.email, adatok.jelszo));
             this.authStore.belep(felhasznalo);
+            mentesTorles('belepes-urlap');
             await this.router.navigateByUrl(this.returnUrl() || '/bulik');
             return null;
           } catch (hiba) {

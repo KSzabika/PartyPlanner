@@ -44,3 +44,40 @@
 .naplo li {
   border-bottom: 1px solid #f1f0f7;
 }
+
+.naplo li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.monogram.kicsi {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+
+/* Kattintható napló */
+.naplo-kartya {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Kártyában egysoros bejegyzések */
+.naplo.rovid {
+  max-height: 150px;
+  overflow: hidden;
+}
+
+.naplo.rovid li > div {
+  min-width: 0;
+}
+
+.naplo.rovid li > div,
+.naplo.rovid li > div > div {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

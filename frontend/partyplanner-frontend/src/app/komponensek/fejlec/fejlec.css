@@ -19,13 +19,26 @@
 }
 
 .logo-ikon {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  display: block;
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #7c3aed, #ec4899);
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+}
+
+/* Színátmenetes logófelirat */
+.logo-szoveg {
+  font-family: 'Segoe UI', Inter, Arial, Helvetica, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #1f1a33;
+}
+
+.logo-atmenet {
+  background: linear-gradient(90deg, #7c3aed, #ec4899);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .jobb {
@@ -39,6 +52,17 @@
   border: 1px solid #ddd6fe;
   border-radius: 10px;
   font-size: 14px;
+}
+
+.masol {
+  margin-left: 6px;
+  padding: 3px 8px;
+  border: 1px solid #ddd6fe;
+  border-radius: 6px;
+  background: white;
+  color: #7c3aed;
+  font-size: 12px;
+  cursor: pointer;
 }
 
 .felhasznalo {
@@ -55,7 +79,13 @@ a.gomb {
 /* Mobil / nagy képernyő */
 @media (max-width: 600px) {
   .fejlec {
+    flex-wrap: wrap;
     padding: 12px 14px;
+  }
+
+  .jobb {
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .felirat {

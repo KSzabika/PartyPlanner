@@ -1,0 +1,13 @@
+<!-- Háttér -->
+<div class="hatter" (click)="bezar.emit()"></div>
+
+<div class="ablak kartya" role="dialog" aria-modal="true" [attr.aria-label]="cim()">
+  <div class="ablak-fej">
+    <h3>{{ cim() }}</h3>
+    <button type="button" class="bezar-gomb" aria-label="Bezárás" (click)="bezar.emit()">✕</button>
+  </div>
+
+  <div class="ablak-tartalom">
+    <ng-content />
+  </div>
+</div>

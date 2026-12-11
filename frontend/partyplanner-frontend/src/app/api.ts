@@ -11,7 +11,7 @@ export const vegpontok = {
   teendok: (buliId: string | number) => `${API}/teendok/buli/${buliId}`,
   kiadasok: (buliId: string | number) => `${API}/penzugyek/buli/${buliId}`,
   osszesites: (buliId: string | number) => `${API}/penzugyek/buli/${buliId}/osszesites`,
-  etelital: (buliId: string | number) => `${API}/etelital/buli/${buliId}`,
-  zene: (buliId: string | number) => `${API}/zene/buli/${buliId}`,
+  etelital: (buliId: string | number, tagokId = 0) => `${API}/etelital/buli/${buliId}?tagok_id=${tagokId}`,
   naplo: (buliId: string | number) => `${API}/naplo/buli/${buliId}`,
+  playlist: (buliId: string | number, tagokId = 0) => `${API}/playlist/buli/${buliId}?tagok_id=${tagokId}`,
 };

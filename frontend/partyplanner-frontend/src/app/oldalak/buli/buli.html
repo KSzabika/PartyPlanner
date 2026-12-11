@@ -1,4 +1,4 @@
-<app-fejlec [meghivoKod]="buli.hasValue() ? buli.value().meghivo_kod : undefined" />
+<app-fejlec [meghivoKod]="buli.hasValue() && host() ? buli.value().meghivo_kod : undefined" />
 
 <!-- Fülek -->
 <nav class="fulek">
@@ -21,8 +21,18 @@
 
   @if (buli.hasValue()) {
     <div class="buli-fej">
-      <a class="vissza" routerLink="/bulik">← Bulijaim</a>
-      <h1>{{ buli.value().buli_nev }}</h1>
+      <a class="gomb vissza" routerLink="/bulik">← Vissza a bulijaimhoz</a>
+
+      <div class="cim-sor">
+        <h1>{{ buli.value().buli_nev }}</h1>
+        <!-- Host, csak az Áttekintésen -->
+        @if (host() && attekintesen()) {
+          <div class="host-gombok">
+            <button class="gomb" (click)="szerkesztesNyit()">Szerkesztés</button>
+            <button class="gomb torles-gomb" (click)="torlesHiba.set(''); torlesKerdes.set(true)">Törlés</button>
+          </div>
+        }
+      </div>
       <p class="halvany">
         📅 {{ buli.value().buli_datum | date: 'yyyy. MM. dd.' }}
         @if (buli.value().buli_helyszin) {
@@ -30,6 +40,64 @@
         }
       </p>
     </div>
+
+    <!-- Szerkesztés -->
+    @if (szerkesztes()) {
+      <app-felugro cim="Buli szerkesztése" (bezar)="megse()">
+        <form class="urlap szerkeszto" [formRoot]="buliForm">
+          <label class="mezo">
+            <span>Buli neve *</span>
+            <input [formField]="buliForm.nev" />
+          </label>
+          @if (buliForm.nev().touched()) {
+            @for (hiba of buliForm.nev().errors(); track hiba.kind) {
+              <p class="hibauzenet">{{ hiba.message }}</p>
+            }
+          }
+
+          <label class="mezo">
+            <span>Dátum *</span>
+            <input type="date" max="9999-12-31" [formField]="buliForm.datum" />
+          </label>
+          @if (buliForm.datum().touched()) {
+            @for (hiba of buliForm.datum().errors(); track hiba.kind) {
+              <p class="hibauzenet">{{ hiba.message }}</p>
+            }
+          }
+
+          <label class="mezo">
+            <span>Helyszín</span>
+            <input [formField]="buliForm.helyszin" />
+          </label>
+
+          <div class="host-gombok">
+            <button type="submit" class="gomb gomb-lila" [disabled]="buliForm().submitting()">
+              {{ buliForm().submitting() ? 'Mentés…' : 'Mentés' }}
+            </button>
+            <button type="button" class="gomb" (click)="megse()">Mégse</button>
+          </div>
+        </form>
+      </app-felugro>
+    }
+
+    <!-- Törlés megerősítése -->
+    @if (torlesKerdes()) {
+      <app-felugro cim="Buli törlése" (bezar)="torlesKerdes.set(false)">
+        <p>
+          Biztosan törlöd a(z) <strong>{{ buli.value().buli_nev }}</strong> bulit? A teendők, kiadások és
+          szavazatok is törlődnek, és ez nem vonható vissza.
+        </p>
+        @if (torlesHiba()) {
+          <p class="hiba">{{ torlesHiba() }}</p>
+        }
+        <div class="host-gombok">
+          <button class="gomb torles-teli" [disabled]="torlesFolyamatban()" (click)="torles()">
+            {{ torlesFolyamatban() ? 'Törlés…' : 'Igen, törlöm' }}
+          </button>
+          <button class="gomb" (click)="torlesKerdes.set(false)">Mégse</button>
+        </div>
+      </app-felugro>
+    }
 
     <!-- Fül tartalma -->
     <router-outlet />

@@ -9,9 +9,46 @@
   margin-left: 8px;
 }
 
-/* Mobil / nagy képernyő */
-@media (max-width: 600px) {
-  .meghivas {
-    display: none;
-  }
+.meghivo-doboz {
+  margin-bottom: 16px;
+}
+
+.meghivo-doboz p {
+  margin: 0 0 8px;
+}
+
+.meghivo-kod {
+  font-size: 24px;
+  letter-spacing: 3px;
+  color: #7c3aed;
+}
+
+.reszvetel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.valaszok {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-gombok {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kicsi-gomb {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.eltavolit {
+  color: #b91c1c;
+  border-color: #fecaca;
 }

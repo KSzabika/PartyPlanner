@@ -39,12 +39,47 @@
 }
 
 .vissza {
-  color: #7c3aed;
-  font-size: 14px;
-  text-decoration: none;
+  margin-bottom: 12px;
+  color: #5b21b6;
+  background: #ede9fe;
+  border-color: #ddd6fe;
 }
 
 a.gomb {
   display: inline-block;
   text-decoration: none;
+}
+
+.cim-sor {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.host-gombok {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.torles-gomb {
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.torles-teli {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: white;
+}
+
+.torles-teli:hover:not(:disabled) {
+  background: #b91c1c;
+  color: white;
+}
+
+.szerkeszto {
+  max-width: none;
 }

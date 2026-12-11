@@ -2,6 +2,10 @@
   <h2>Költségvetés</h2>
 </div>
 
+@if (hiba()) {
+  <p class="hiba">{{ hiba() }}</p>
+}
+
 @if (kiadasok.isLoading() || osszesites.isLoading()) {
   <p class="uzenet">Pénzügyek betöltése…</p>
 }
@@ -11,25 +15,174 @@
   <button class="gomb" (click)="kiadasok.reload(); osszesites.reload()">Újrapróbálás</button>
 }
 
+<!-- Ki fizeti választó -->
+<ng-template #fizetoOpciok>
+  <option value="">Válassz…</option>
+  <option [value]="VALLALHATO">Vállalható – bárki elvállalhatja</option>
+  @for (t of tagok.value(); track t.tagok_id) {
+    <option [value]="t.tagok_id">{{ t.felhasznalo_nev }}</option>
+  }
+</ng-template>
+
 @if (kiadasok.hasValue() && osszesites.hasValue()) {
   <div class="elrendezes">
     <!-- Kiadások -->
     <section class="kartya">
       <div class="kartya-fej">
         <h3>Kiadások</h3>
-        <button class="gomb" disabled>+ Új kiadás</button>
+        <button class="gomb" (click)="urlapNyit()">+ Új kiadás</button>
       </div>
 
-      <ul class="lista">
+      <!-- Új kiadás -->
+      @if (urlapLatszik()) {
+        <form class="urlap belso-urlap" [formRoot]="kiadasForm">
+          <label class="mezo">
+            <span>Megnevezés *</span>
+            <input [formField]="kiadasForm.megnevezes" />
+          </label>
+          @if (kiadasForm.megnevezes().touched()) {
+            @for (h of kiadasForm.megnevezes().errors(); track h.kind) {
+              <p class="hibauzenet">{{ h.message }}</p>
+            }
+          }
+
+          <label class="mezo">
+            <span>Összeg (Ft) *</span>
+            <input type="number" [formField]="kiadasForm.osszeg" />
+          </label>
+          @if (kiadasForm.osszeg().touched()) {
+            @for (h of kiadasForm.osszeg().errors(); track h.kind) {
+              <p class="hibauzenet">{{ h.message }}</p>
+            }
+          }
+
+          <label class="mezo">
+            <span>Ki fizeti? *</span>
+            <select [formField]="kiadasForm.fizeto">
+              <ng-container *ngTemplateOutlet="fizetoOpciok" />
+            </select>
+          </label>
+          @if (kiadasForm.fizeto().touched()) {
+            @for (h of kiadasForm.fizeto().errors(); track h.kind) {
+              <p class="hibauzenet">{{ h.message }}</p>
+            }
+          }
+
+          <label class="mezo">
+            <span>Már befizetett (Ft)</span>
+            <input type="number" [formField]="kiadasForm.befizetett" />
+          </label>
+          @if (kiadasForm.befizetett().touched()) {
+            @for (h of kiadasForm.befizetett().errors(); track h.kind) {
+              <p class="hibauzenet">{{ h.message }}</p>
+            }
+          }
+
+          <div class="urlap-gombok">
+            <button type="submit" class="gomb gomb-lila" [disabled]="kiadasForm().submitting()">
+              {{ kiadasForm().submitting() ? 'Mentés…' : 'Hozzáadás' }}
+            </button>
+            <button type="button" class="gomb" (click)="urlapBezar()">Mégse</button>
+          </div>
+        </form>
+      }
+
+      <ul class="lista kiadas-lista">
         @for (k of kiadasok.value(); track k.penzugy_id) {
           @let nev = felelos(k.tagok_id);
           <li>
-            <span class="monogram">{{ monogram(nev) }}</span>
-            <div class="kitolt">
-              <strong>{{ k.penzugy_megnevezes }}</strong>
-              <div class="halvany">{{ nev }} vállalta</div>
+            <div class="kiadas-sor">
+              <span class="monogram">{{ nev ? monogram(nev) : '?' }}</span>
+              <div class="kitolt">
+                <strong>{{ k.penzugy_megnevezes }}</strong>
+                <div class="halvany">
+                  @if (nev) {
+                    {{ nev }} vállalta · befizetve {{ k.penzugy_befizetett }} Ft
+                  } @else {
+                    <span class="cimke cimke-sarga">Vállalható</span>
+                  }
+                </div>
+              </div>
+              <strong>{{ k.penzugy_osszeg }} Ft</strong>
             </div>
-            <strong>{{ k.penzugy_osszeg }} Ft</strong>
+
+            <!-- Műveletek -->
+            <div class="kiadas-gombok">
+              @if (k.tagok_id === null && sajatTag()) {
+                <button class="gomb gomb-lila kicsi-gomb" [disabled]="folyamatban()" (click)="vallal(k)">
+                  Vállalom
+                </button>
+              }
+              @if (sajatTetel(k) && hatralek(k) > 0) {
+                <button class="gomb gomb-lila kicsi-gomb" (click)="befizetesNyit(k)">+ Befizetés</button>
+              }
+              @if (sajatTetel(k) && hatralek(k) === 0) {
+                <span class="cimke cimke-zold">Kifizetve</span>
+              }
+              @if (szerkesztheti(k)) {
+                <button class="gomb kicsi-gomb" (click)="szerkesztesNyit(k)">Szerkesztés</button>
+              }
+            </div>
+
+            <!-- Befizetés -->
+            @if (befizetettTetel()?.penzugy_id === k.penzugy_id) {
+              <form class="urlap belso-urlap" [formRoot]="befizetesForm">
+                <label class="mezo">
+                  <span>Befizetett összeg (Ft) – még {{ hatralek(k) }} Ft van hátra</span>
+                  <input type="number" [formField]="befizetesForm.osszeg" />
+                </label>
+                @if (befizetesForm.osszeg().touched()) {
+                  @for (h of befizetesForm.osszeg().errors(); track h.kind) {
+                    <p class="hibauzenet">{{ h.message }}</p>
+                  }
+                }
+                <div class="urlap-gombok">
+                  <button type="submit" class="gomb gomb-lila kicsi-gomb" [disabled]="befizetesForm().submitting()">
+                    Befizetés hozzáadása
+                  </button>
+                  <button type="button" class="gomb kicsi-gomb" (click)="befizetettTetel.set(null)">Mégse</button>
+                </div>
+              </form>
+            }
+
+            <!-- Szerkesztés -->
+            @if (szerkesztettTetel()?.penzugy_id === k.penzugy_id) {
+              <form class="urlap belso-urlap" [formRoot]="szerkesztesForm">
+                <label class="mezo">
+                  <span>Megnevezés *</span>
+                  <input [formField]="szerkesztesForm.megnevezes" />
+                </label>
+                @if (szerkesztesForm.megnevezes().touched()) {
+                  @for (h of szerkesztesForm.megnevezes().errors(); track h.kind) {
+                    <p class="hibauzenet">{{ h.message }}</p>
+                  }
+                }
+
+                <label class="mezo">
+                  <span>Összeg (Ft) *</span>
+                  <input type="number" [formField]="szerkesztesForm.osszeg" />
+                </label>
+                @if (szerkesztesForm.osszeg().touched()) {
+                  @for (h of szerkesztesForm.osszeg().errors(); track h.kind) {
+                    <p class="hibauzenet">{{ h.message }}</p>
+                  }
+                }
+
+                <label class="mezo">
+                  <span>Ki fizeti? *</span>
+                  <select [formField]="szerkesztesForm.fizeto">
+                    <ng-container *ngTemplateOutlet="fizetoOpciok" />
+                  </select>
+                </label>
+
+                <div class="urlap-gombok">
+                  <button type="submit" class="gomb gomb-lila kicsi-gomb" [disabled]="szerkesztesForm().submitting()">
+                    Mentés
+                  </button>
+                  <button type="button" class="gomb kicsi-gomb" (click)="szerkesztettTetel.set(null)">Mégse</button>
+                </div>
+              </form>
+            }
           </li>
         } @empty {
           <li class="uzenet">Még nincs rögzített kiadás.</li>
@@ -60,14 +213,31 @@
         </div>
 
         <!-- Egyenlő elosztás -->
-        <button class="gomb gomb-lila teljes" (click)="mutatElosztas.set(!mutatElosztas())">
-          Egyenlő elosztás
-        </button>
-        @if (mutatElosztas()) {
-          <p class="elosztas">
-            {{ tagok.hasValue() ? tagok.value().length : 0 }} résztvevő között egyenlően elosztva:
-            <strong>{{ egyFore() }} Ft / fő</strong>
-          </p>
+        <label class="kapcsolo">
+          <input
+            #kapcsolo
+            type="checkbox"
+            [checked]="elosztasBe()"
+            [disabled]="!host() || folyamatban()"
+            (change)="elosztasValt(kapcsolo.checked)"
+          />
+          <span class="csuszka"></span>
+          <span>Egyenlő elosztás</span>
+        </label>
+        @if (!host()) {
+          <p class="halvany kicsi-szoveg">Csak a szervező kapcsolhatja.</p>
+        }
+
+        @if (elosztasBe()) {
+          <ul class="elosztas">
+            @for (t of fizetok(); track t.tagok_id) {
+              <li [class.sajat]="t.tagok_id === sajatTag()?.tagok_id">
+                <span class="monogram kicsi">{{ monogram(t.felhasznalo_nev) }}</span>
+                <span class="kitolt">{{ t.tagok_id === sajatTag()?.tagok_id ? 'Te' : t.felhasznalo_nev }}</span>
+                <strong>{{ egyFore() }} Ft</strong>
+              </li>
+            }
+          </ul>
         }
       </section>
 

@@ -33,7 +33,8 @@ CREATE TABLE `buli` (
   `felhasznalo_id` int(11) DEFAULT NULL,
   `buli_datum` date DEFAULT NULL,
   `buli_helyszin` varchar(255) DEFAULT NULL,
-  `meghivo_kod` varchar(100) DEFAULT NULL
+  `meghivo_kod` varchar(100) DEFAULT NULL,
+  `buli_egyenlo_elosztas` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -127,7 +128,8 @@ CREATE TABLE `felhasznalo` (
   `felhasznalo_id` int(11) NOT NULL,
   `felhasznalo_nev` varchar(100) DEFAULT NULL,
   `felhasznalo_email` varchar(150) DEFAULT NULL,
-  `felhasznalo_jelszo` varchar(255) DEFAULT NULL
+  `felhasznalo_jelszo` varchar(255) DEFAULT NULL,
+  `felhasznalo_szuletesi_datum` date DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -227,7 +229,8 @@ INSERT INTO `teendok` (`teendo_id`, `buli_id`, `tagok_id`, `teendo_hatarido`, `t
 
 CREATE TABLE `zenek` (
   `zene_id` int(11) NOT NULL,
-  `zene_mufaj_neve` varchar(100) DEFAULT NULL
+  `zene_mufaj_neve` varchar(100) DEFAULT NULL,
+  `buli_id` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -288,6 +291,21 @@ INSERT INTO `zene_mufaj_szavazas` (`szavazas_id`, `tagok_id`, `zene_lehetoseg_id
 (4, 4, 4, 1),
 (5, 5, 5, 1);
 
+-- --------------------------------------------------------
+
+--
+-- Tábla szerkezet ehhez a táblához `naplo`
+--
+
+CREATE TABLE `naplo` (
+  `naplo_id` int(11) NOT NULL,
+  `felhasznalo_id` int(11) DEFAULT NULL,
+  `buli_id` int(11) DEFAULT NULL,
+  `muvelet_tipus` varchar(50) DEFAULT NULL,
+  `leiras` varchar(255) DEFAULT NULL,
+  `datum` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 --
 -- Indexek a kiírt táblákhoz
 --
@@ -328,6 +346,14 @@ ALTER TABLE `felhasznalo`
   ADD PRIMARY KEY (`felhasznalo_id`);
 
 --
+-- A tábla indexei `naplo`
+--
+ALTER TABLE `naplo`
+  ADD PRIMARY KEY (`naplo_id`),
+  ADD KEY `felhasznalo_id` (`felhasznalo_id`),
+  ADD KEY `buli_id` (`buli_id`);
+
+--
 -- A tábla indexei `penzugyek`
 --
 ALTER TABLE `penzugyek`
@@ -355,7 +381,8 @@ ALTER TABLE `teendok`
 -- A tábla indexei `zenek`
 --
 ALTER TABLE `zenek`
-  ADD PRIMARY KEY (`zene_id`);
+  ADD PRIMARY KEY (`zene_id`),
+  ADD KEY `buli_id` (`buli_id`);
 
 --
 -- A tábla indexei `zene_lehetosegek`
@@ -406,6 +433,12 @@ ALTER TABLE `etel_ital_szavazat`
 --
 ALTER TABLE `felhasznalo`
   MODIFY `felhasznalo_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT a táblához `naplo`
+--
+ALTER TABLE `naplo`
+  MODIFY `naplo_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT a táblához `penzugyek`
@@ -468,6 +501,13 @@ ALTER TABLE `etel_ital_szavazat`
   ADD CONSTRAINT `etel_ital_szavazat_ibfk_2` FOREIGN KEY (`tagok_id`) REFERENCES `tagok` (`tagok_id`);
 
 --
+-- Megkötések a táblához `naplo`
+--
+ALTER TABLE `naplo`
+  ADD CONSTRAINT `naplo_ibfk_1` FOREIGN KEY (`felhasznalo_id`) REFERENCES `felhasznalo` (`felhasznalo_id`),
+  ADD CONSTRAINT `naplo_ibfk_2` FOREIGN KEY (`buli_id`) REFERENCES `buli` (`buli_id`);
+
+--
 -- Megkötések a táblához `penzugyek`
 --
 ALTER TABLE `penzugyek`
@@ -494,6 +534,12 @@ ALTER TABLE `teendok`
 ALTER TABLE `zene_lehetosegek`
   ADD CONSTRAINT `zene_lehetosegek_ibfk_1` FOREIGN KEY (`zene_id`) REFERENCES `zenek` (`zene_id`),
   ADD CONSTRAINT `zene_lehetosegek_ibfk_2` FOREIGN KEY (`buli_id`) REFERENCES `buli` (`buli_id`);
+
+--
+-- Megkötések a táblához `zenek`
+--
+ALTER TABLE `zenek`
+  ADD CONSTRAINT `zenek_ibfk_1` FOREIGN KEY (`buli_id`) REFERENCES `buli` (`buli_id`);
 
 --
 -- Megkötések a táblához `zene_mufaj_szavazas`

@@ -1,12 +1,13 @@
 <header class="fejlec">
   <a class="logo" [routerLink]="authStore.bejelentkezve() ? '/bulik' : '/'">
-    <span class="logo-ikon">🎈</span> PartyPlanner
+    <img class="logo-ikon" src="logo.svg" alt=""><span class="logo-szoveg">Party<span class="logo-atmenet">Planner</span></span>
   </a>
 
   <div class="jobb">
     @if (meghivoKod()) {
       <span class="meghivo">
         🔑 <span class="felirat">Meghívókód:</span> <strong>{{ meghivoKod() }}</strong>
+        <button class="masol" (click)="masol()">{{ masolva() ? 'Másolva ✓' : 'Másolás' }}</button>
       </span>
     }
 

@@ -4,6 +4,12 @@
   gap: 10px;
 }
 
+.bulik-fulek {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
 .ures {
   grid-column: 1 / -1;
   max-width: 480px;

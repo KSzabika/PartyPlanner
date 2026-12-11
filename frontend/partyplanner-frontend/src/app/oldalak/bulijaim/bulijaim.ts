@@ -1,5 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { httpResource } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 import { Buli } from '../../modellek';
 import { vegpontok } from '../../api';
 import { AuthStore } from '../../auth/auth-store';
@@ -7,7 +8,7 @@ import { Fejlec } from '../../komponensek/fejlec/fejlec';
 import { BuliKartya } from '../../komponensek/buli-kartya/buli-kartya';
 
 @Component({
-  imports: [Fejlec, BuliKartya],
+  imports: [RouterLink, Fejlec, BuliKartya],
   selector: 'app-bulijaim',
   templateUrl: './bulijaim.html',
   styleUrl: './bulijaim.css',
@@ -22,5 +23,29 @@ export class Bulijaim {
       return felhasznalo ? vegpontok.sajatBulik(felhasznalo.felhasznalo_id) : undefined;
     },
     { defaultValue: [] },
+  );
+
+  protected readonly aktivFul = signal<'aktualis' | 'archivalt'>('aktualis');
+
+  // Szétválogatás dátum szerint
+  private readonly ma = computed(() => {
+    const nap = new Date();
+    nap.setHours(0, 0, 0, 0);
+    return nap.getTime();
+  });
+
+  private lezajlott(buli: Buli): boolean {
+    const buliNapja = new Date(buli.buli_datum);
+    buliNapja.setHours(0, 0, 0, 0);
+    return buliNapja.getTime() < this.ma();
+  }
+
+  protected readonly aktualis = computed(() =>
+    (this.bulik.hasValue() ? this.bulik.value() : []).filter((b) => !this.lezajlott(b)),
+  );
+
+  // Legutóbbi elöl
+  protected readonly archivalt = computed(() =>
+    (this.bulik.hasValue() ? this.bulik.value() : []).filter((b) => this.lezajlott(b)).reverse(),
   );
 }

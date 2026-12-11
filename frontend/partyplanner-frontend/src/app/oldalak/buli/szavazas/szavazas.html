@@ -2,7 +2,11 @@
   <h2>Szavazás</h2>
 </div>
 
-@if (etelital.isLoading()) {
+@if (hiba()) {
+  <p class="hiba">{{ hiba() }}</p>
+}
+
+@if (etelital.isLoading() && !etelital.hasValue()) {
   <p class="uzenet">Szavazások betöltése…</p>
 }
 
@@ -11,25 +15,58 @@
   <button class="gomb" (click)="etelital.reload()">Újrapróbálás</button>
 }
 
-@if (etelital.hasValue() && !etelital.isLoading()) {
+@if (etelital.hasValue()) {
   <div class="ket-oszlop">
     @for (t of teruletek(); track t.cim) {
       <section class="kartya">
         <div class="kartya-fej">
           <h3>{{ t.ikon }} {{ t.cim }}</h3>
-          <button class="gomb" disabled>+ Új opció</button>
+          <button class="gomb" (click)="urlapNyit(t.tipus)">+ Új opció</button>
         </div>
 
-        @for (e of t.lehetosegek; track e.etel_ital_lehetoseg_id; let elso = $first) {
+        <!-- Új opció -->
+        @if (nyitottTipus() === t.tipus) {
+          <form class="uj-opcio" [formRoot]="opcioForm">
+            <label class="mezo">
+              <span>Új {{ t.cim.toLowerCase() }} neve</span>
+              <input [formField]="opcioForm.nev" />
+            </label>
+            @if (opcioForm.nev().touched()) {
+              @for (h of opcioForm.nev().errors(); track h.kind) {
+                <p class="hibauzenet">{{ h.message }}</p>
+              }
+            }
+            <div class="urlap-gombok">
+              <button type="submit" class="gomb gomb-lila kicsi-gomb" [disabled]="opcioForm().submitting()">
+                Hozzáadás
+              </button>
+              <button type="button" class="gomb kicsi-gomb" (click)="urlapBezar()">Mégse</button>
+            </div>
+          </form>
+        }
+
+        @for (e of t.lehetosegek; track e.etel_ital_lehetoseg_id) {
           <div class="opcio">
             <div class="sor">
               <span>
                 {{ e.etel_ital_nev }}
-                @if (elso && e.igen_szavazatok > 0) {
-                  <span class="cimke cimke-lila">Vezet</span>
+                @if (t.vezetoIdk.includes(e.etel_ital_lehetoseg_id)) {
+                  <span class="cimke cimke-lila">{{ t.vezetoIdk.length > 1 ? 'Holtverseny' : 'Vezet' }}</span>
                 }
               </span>
-              <strong>{{ e.igen_szavazatok }} szavazat</strong>
+              <span class="szavazat">
+                <strong>{{ e.igen_szavazatok }} szavazat</strong>
+                @if (sajatTag()) {
+                  <button
+                    class="gomb kicsi-gomb"
+                    [class.gomb-lila]="e.sajat_szavazat"
+                    [disabled]="folyamatban()"
+                    (click)="szavaz(e)"
+                  >
+                    {{ e.sajat_szavazat ? '✔ Szavaztál' : '👍 Igen' }}
+                  </button>
+                }
+              </span>
             </div>
             <div class="sav">
               <div class="sav-kitoltes" [style.width.%]="szazalek(e.igen_szavazatok, t.osszes)"></div>

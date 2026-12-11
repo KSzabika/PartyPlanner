@@ -67,6 +67,54 @@
   display: none;
 }
 
+.uj-teendo {
+  margin-bottom: 20px;
+}
+
+/* Űrlap rács */
+.urlap-racs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px 16px;
+}
+
+.uj-teendo h3 {
+  margin: 0 0 4px;
+}
+
+.mezo select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #ddd6fe;
+  border-radius: 10px;
+  font-size: 15px;
+  background: white;
+}
+
+.urlap-gombok {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.teendo-gombok {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.kicsi-gomb {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+.torles-gomb {
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
 /* Mobil / nagy képernyő */
 @media (min-width: 700px) {
   .mobil-fulek {
@@ -75,6 +123,10 @@
 
   .tabla {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .urlap-racs {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
   }
 
   .rejtve-mobilon {

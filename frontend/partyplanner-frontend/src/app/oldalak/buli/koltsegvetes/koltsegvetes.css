@@ -33,8 +33,116 @@
 }
 
 .elosztas {
+  list-style: none;
   margin: 12px 0 0;
   padding: 10px;
+  border-radius: 10px;
+  background: #f5f3ff;
+}
+
+.elosztas li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+
+.elosztas li.sajat {
+  font-weight: bold;
+  color: #5b21b6;
+}
+
+/* Kapcsoló */
+.kapcsolo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.kapcsolo input {
+  position: absolute;
+  opacity: 0;
+}
+
+.csuszka {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #ddd6fe;
+  transition: background 0.2s;
+}
+
+.csuszka::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  transition: left 0.2s;
+}
+
+.kapcsolo input:checked + .csuszka {
+  background: #7c3aed;
+}
+
+.kapcsolo input:checked + .csuszka::after {
+  left: 23px;
+}
+
+.kapcsolo input:focus-visible + .csuszka {
+  outline: 2px solid #7c3aed;
+  outline-offset: 2px;
+}
+
+.kapcsolo input:disabled + .csuszka {
+  opacity: 0.6;
+}
+
+.kicsi-szoveg {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.monogram.kicsi {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+
+.lista.kiadas-lista > li {
+  display: block;
+}
+
+.kiadas-sor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kiadas-gombok {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0 48px;
+}
+
+.kiadas-gombok:empty {
+  display: none;
+}
+
+.belso-urlap {
+  max-width: none;
+  margin: 10px 0 4px;
+  padding: 12px;
   border-radius: 10px;
   background: #f5f3ff;
 }
@@ -42,6 +150,26 @@
 .sav.vekony {
   height: 6px;
   margin-top: 0;
+}
+
+.mezo select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #ddd6fe;
+  border-radius: 10px;
+  font-size: 15px;
+  background: white;
+}
+
+.urlap-gombok {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.kicsi-gomb {
+  padding: 5px 10px;
+  font-size: 13px;
 }
 
 /* Mobil / nagy képernyő */

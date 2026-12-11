@@ -29,3 +29,27 @@
 .opcio .cimke {
   margin-left: 6px;
 }
+
+.szavazat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.uj-opcio {
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f5f3ff;
+}
+
+.urlap-gombok {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.kicsi-gomb {
+  padding: 5px 10px;
+  font-size: 13px;
+}

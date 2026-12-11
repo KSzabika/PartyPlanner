@@ -1,3 +1,4 @@
+import { WritableSignal, effect, signal } from '@angular/core';
 import { Tag } from './modellek';
 
 // Státusz
@@ -32,4 +33,50 @@ export function tagNeve(tagok: Tag[], tagokId: number | null): string | null {
 
 export function szazalek(resz: number, egesz: number): number {
   return egesz > 0 ? Math.min(100, Math.round((Number(resz) / Number(egesz)) * 100)) : 0;
+}
+
+// Időpont: 1830, 18.30, 18:30, 18 → 18:30
+export function idoNormal(szoveg: string): string | null {
+  const s = szoveg.trim().replace(/[.\s]/g, ':');
+  const talalat = s.match(/^(\d{1,2})(?::?(\d{2}))?$/);
+  if (!talalat) return null;
+  const ora = Number(talalat[1]);
+  const perc = Number(talalat[2] ?? 0);
+  if (ora > 23 || perc > 59) return null;
+  return `${String(ora).padStart(2, '0')}:${String(perc).padStart(2, '0')}`;
+}
+
+// Vezetők (holtverseny is)
+export function vezetok<T extends { igen_szavazatok: number }>(lista: T[]): T[] {
+  const legtobb = Math.max(0, ...lista.map((e) => Number(e.igen_szavazatok)));
+  return legtobb > 0 ? lista.filter((e) => Number(e.igen_szavazatok) === legtobb) : [];
+}
+
+// Űrlap megőrzése frissítéskor (jelszó nélkül)
+export function mentettModell<T extends object>(kulcs: string, alap: T, kihagy: (keyof T)[] = []): WritableSignal<T> {
+  let mentett: Partial<T> = {};
+  try {
+    mentett = JSON.parse(sessionStorage.getItem(kulcs) ?? '{}');
+  } catch {
+  }
+  const modell = signal<T>({ ...alap, ...mentett });
+
+  effect(() => {
+    const ertek: Partial<T> = { ...modell() };
+    for (const k of kihagy) delete ertek[k];
+    try {
+      sessionStorage.setItem(kulcs, JSON.stringify(ertek));
+    } catch {
+    }
+  });
+
+  return modell;
+}
+
+// Sikeres küldés után
+export function mentesTorles(kulcs: string): void {
+  try {
+    sessionStorage.removeItem(kulcs);
+  } catch {
+  }
 }

@@ -1,7 +1,69 @@
 <div class="oldal-fej">
   <h2>Teendők</h2>
-  <button class="gomb gomb-lila" disabled>+ Új teendő</button>
+  <button class="gomb gomb-lila" (click)="urlapLatszik.set(true)">+ Új teendő</button>
 </div>
+
+<!-- Új teendő -->
+@if (urlapLatszik()) {
+  <form class="kartya uj-teendo" [formRoot]="teendoForm">
+    <h3>Új teendő</h3>
+
+    <div class="urlap-racs">
+      <label class="mezo nev-mezo">
+        <span>Teendő neve *</span>
+        <input placeholder="pl. Lufik beszerzése" [formField]="teendoForm.nev" />
+        @if (teendoForm.nev().touched()) {
+          @for (h of teendoForm.nev().errors(); track h.kind) {
+            <p class="hibauzenet">{{ h.message }}</p>
+          }
+        }
+      </label>
+
+      <label class="mezo">
+        <span>Határidő napja</span>
+        <input type="date" max="9999-12-31" [formField]="teendoForm.datum" />
+        @if (teendoForm.datum().touched()) {
+          @for (h of teendoForm.datum().errors(); track h.kind) {
+            <p class="hibauzenet">{{ h.message }}</p>
+          }
+        }
+      </label>
+
+      <label class="mezo">
+        <span>Időpont</span>
+        <input inputmode="numeric" placeholder="pl. 18:30" [formField]="teendoForm.ido" />
+        @if (teendoForm.ido().touched()) {
+          @for (h of teendoForm.ido().errors(); track h.kind) {
+            <p class="hibauzenet">{{ h.message }}</p>
+          }
+        }
+      </label>
+
+      <label class="mezo">
+        <span>Felelős</span>
+        <select [formField]="teendoForm.felelos">
+          <option value="">Még senki</option>
+          @if (tagok.hasValue()) {
+            @for (t of tagok.value(); track t.tagok_id) {
+              <option [value]="t.tagok_id">{{ t.felhasznalo_nev }}</option>
+            }
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="urlap-gombok">
+      <button type="button" class="gomb" (click)="urlapBezar()">Mégse</button>
+      <button type="submit" class="gomb gomb-lila" [disabled]="teendoForm().submitting()">
+        {{ teendoForm().submitting() ? 'Mentés…' : 'Hozzáadás' }}
+      </button>
+    </div>
+  </form>
+}
+
+@if (hiba()) {
+  <p class="hiba">{{ hiba() }}</p>
+}
 
 @if (teendok.isLoading()) {
   <p class="uzenet">Teendők betöltése…</p>
@@ -44,6 +106,17 @@
               } @else {
                 <span class="halvany">Még senki nem vállalta</span>
               }
+            </div>
+
+            <!-- Műveletek -->
+            <div class="teendo-gombok">
+              @if (o.kulcs === 'nyitott' && sajatTag()) {
+                <button class="gomb kicsi-gomb gomb-lila" [disabled]="folyamatban()" (click)="vallal(t)">Vállalom</button>
+              }
+              <button class="gomb kicsi-gomb" [disabled]="folyamatban()" (click)="statuszValtas(t)">
+                {{ t.teendo_statusz === 1 ? 'Mégsem kész' : 'Kész' }}
+              </button>
+              <button class="gomb kicsi-gomb torles-gomb" [disabled]="folyamatban()" (click)="torles(t)">Törlés</button>
             </div>
           </div>
         } @empty {

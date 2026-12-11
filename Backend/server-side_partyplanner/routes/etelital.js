@@ -7,15 +7,18 @@ const naploz = require("../naplozas");
 router.get("/buli/:buliId", async (req, res) => {
   try {
     const { buliId } = req.params;
+    // sajat szavazat jelolese
+    const tagokId = req.query.tagok_id || 0;
     const [sorok] = await pool.query(
       `SELECT l.etel_ital_lehetoseg_id, e.etel_ital_id, e.etel_ital_tipus, e.etel_ital_nev,
-              COUNT(CASE WHEN s.etel_ital_szavazat = 1 THEN 1 END) AS igen_szavazatok
+              COUNT(CASE WHEN s.etel_ital_szavazat = 1 THEN 1 END) AS igen_szavazatok,
+              COUNT(CASE WHEN s.etel_ital_szavazat = 1 AND s.tagok_id = ? THEN 1 END) AS sajat_szavazat
        FROM etel_ital_lehetoseg l
        JOIN etel_ital e ON l.etel_ital_id = e.etel_ital_id
        LEFT JOIN etel_ital_szavazat s ON s.etel_ital_lehetoseg_id = l.etel_ital_lehetoseg_id
        WHERE l.buli_id = ?
        GROUP BY l.etel_ital_lehetoseg_id, e.etel_ital_id, e.etel_ital_tipus, e.etel_ital_nev`,
-      [buliId]
+      [tagokId, buliId]
     );
     res.json(sorok);
   } catch (hiba) {

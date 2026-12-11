@@ -26,6 +26,16 @@
     }
 
     <label class="mezo">
+      <span>Születési dátum</span>
+      <input type="date" autocomplete="bday" max="9999-12-31" [formField]="regForm.szuletesiDatum" />
+    </label>
+    @if (regForm.szuletesiDatum().touched()) {
+      @for (hiba of regForm.szuletesiDatum().errors(); track hiba.kind) {
+        <p class="hibauzenet">{{ hiba.message }}</p>
+      }
+    }
+
+    <label class="mezo">
       <span>Jelszó</span>
       <input type="password" autocomplete="new-password" [formField]="regForm.jelszo" />
     </label>

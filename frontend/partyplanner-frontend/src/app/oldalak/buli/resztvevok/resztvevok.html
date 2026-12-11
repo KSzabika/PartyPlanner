@@ -1,7 +1,40 @@
 <div class="oldal-fej">
   <h2>Résztvevők</h2>
-  <button class="gomb gomb-lila meghivas" disabled>+ Meghívás</button>
+  @if (host()) {
+    <button class="gomb gomb-lila meghivas" (click)="meghivasLatszik.set(!meghivasLatszik())">+ Meghívás</button>
+  }
 </div>
+
+<!-- Meghívás -->
+@if (meghivasLatszik() && buli.hasValue()) {
+  <div class="kartya meghivo-doboz">
+    <p>Küldd el ezt a kódot a vendégeknek, ezzel tudnak csatlakozni:</p>
+    <strong class="meghivo-kod">{{ buli.value().meghivo_kod }}</strong>
+  </div>
+}
+
+<!-- Saját részvétel -->
+@if (sajatTag(); as sajat) {
+  <div class="kartya reszvetel">
+    <strong>A te részvételed:</strong>
+    <div class="valaszok">
+      @for (v of valaszok; track v.statusz) {
+        <button
+          class="gomb"
+          [class.gomb-lila]="sajat.tagok_statusz === v.statusz"
+          [disabled]="folyamatban()"
+          (click)="reszvetel(v.statusz)"
+        >
+          {{ v.szoveg }}
+        </button>
+      }
+    </div>
+  </div>
+}
+
+@if (hiba()) {
+  <p class="hiba">{{ hiba() }}</p>
+}
 
 @if (tagok.isLoading()) {
   <p class="uzenet">Résztvevők betöltése…</p>
@@ -34,6 +67,23 @@
             <div class="halvany">{{ t.felhasznalo_email }}</div>
           </div>
           <span class="cimke" [class]="cimke.osztaly">{{ cimke.szoveg }}</span>
+          <!-- Host: szervező és eltávolítás -->
+          @if (host() && !letrehozo(t) && t.tagok_id !== sajatTag()?.tagok_id) {
+            <div class="tag-gombok">
+              @if (t.tagok_szervezo === 1) {
+                <button class="gomb kicsi-gomb" [disabled]="folyamatban()" (click)="szervezo(t, false)">
+                  Szervező elvétele
+                </button>
+              } @else {
+                <button class="gomb kicsi-gomb" [disabled]="folyamatban()" (click)="szervezo(t, true)">
+                  Szervezővé teszem
+                </button>
+              }
+              <button class="gomb kicsi-gomb eltavolit" [disabled]="folyamatban()" (click)="eltavolit(t)">
+                Eltávolítás
+              </button>
+            </div>
+          }
         </li>
       } @empty {
         <li class="uzenet">Ennek a bulinak még nincsenek résztvevői.</li>

@@ -2,19 +2,24 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../db");
 
-//egy buli zenei lehetosegei, a szavazatok osszesitesevel
+//egy buli zenei mufajai: a fix mufajok + a buli sajat mufajai, a szavazatok osszesitesevel
 router.get("/buli/:buliId", async (req, res) => {
   try {
     const { buliId } = req.params;
+    // sajat szavazat jelolese
+    const tagokId = req.query.tagok_id || 0;
     const [sorok] = await pool.query(
-      `SELECT zl.zene_lehetoseg_id, z.zene_id, z.zene_mufaj_neve,
-              COUNT(CASE WHEN s.zene_szavazat = 1 THEN 1 END) AS igen_szavazatok
-       FROM zene_lehetosegek zl
-       JOIN zenek z ON zl.zene_id = z.zene_id
+      `SELECT z.zene_id, z.zene_mufaj_neve, zl.zene_lehetoseg_id,
+              (z.buli_id IS NOT NULL) AS sajat_mufaj,
+              COUNT(CASE WHEN s.zene_szavazat = 1 THEN 1 END) AS igen_szavazatok,
+              COUNT(CASE WHEN s.zene_szavazat = 1 AND s.tagok_id = ? THEN 1 END) AS sajat_szavazat
+       FROM zenek z
+       LEFT JOIN zene_lehetosegek zl ON zl.zene_id = z.zene_id AND zl.buli_id = ?
        LEFT JOIN zene_mufaj_szavazas s ON s.zene_lehetoseg_id = zl.zene_lehetoseg_id
-       WHERE zl.buli_id = ?
-       GROUP BY zl.zene_lehetoseg_id, z.zene_id, z.zene_mufaj_neve`,
-      [buliId]
+       WHERE z.buli_id IS NULL OR z.buli_id = ?
+       GROUP BY z.zene_id, z.zene_mufaj_neve, z.buli_id, zl.zene_lehetoseg_id
+       ORDER BY z.zene_id`,
+      [tagokId, buliId, buliId]
     );
     res.json(sorok);
   } catch (hiba) {
@@ -23,13 +28,74 @@ router.get("/buli/:buliId", async (req, res) => {
   }
 });
 
-// szavazas leadasa
+// uj mufaj, csak ehhez a bulihoz
+router.post("/mufaj", async (req, res) => {
+  try {
+    const { buli_id, zene_mufaj_neve } = req.body;
+
+    if (!buli_id || !zene_mufaj_neve) {
+      return res.status(400).json({ error: "A buli_id es zene_mufaj_neve mezok kotelezok!" });
+    }
+
+    const [mar] = await pool.query(
+      "SELECT zene_id FROM zenek WHERE zene_mufaj_neve = ? AND (buli_id IS NULL OR buli_id = ?)",
+      [zene_mufaj_neve, buli_id]
+    );
+
+    if (mar.length > 0) {
+      return res.status(400).json({ error: "Ez a mufaj mar szerepel a listan!" });
+    }
+
+    const [uj] = await pool.query(
+      "INSERT INTO zenek (zene_mufaj_neve, buli_id) VALUES (?, ?)",
+      [zene_mufaj_neve, buli_id]
+    );
+
+    const [eredmeny] = await pool.query(
+      "INSERT INTO zene_lehetosegek (zene_id, buli_id) VALUES (?, ?)",
+      [uj.insertId, buli_id]
+    );
+
+    res.status(201).json({
+      zene_id: uj.insertId,
+      zene_lehetoseg_id: eredmeny.insertId,
+      zene_mufaj_neve,
+      buli_id
+    });
+  } catch (hiba) {
+    console.error(hiba);
+    res.status(500).json({ error: "Szerverhiba a mufaj hozzaadasakor." });
+  }
+});
+
+// szavazas leadasa / visszavonasa
 router.post("/szavazat", async (req, res) => {
   try {
-    const { zene_lehetoseg_id, tagok_id, zene_szavazat } = req.body;
+    const { zene_id, buli_id, tagok_id, zene_szavazat } = req.body;
+    let { zene_lehetoseg_id } = req.body;
 
-    if (!zene_lehetoseg_id || !tagok_id || zene_szavazat === undefined) {
-      return res.status(400).json({ error: "A zene_lehetoseg_id, tagok_id es zene_szavazat mezok kotelezok!" });
+    if ((!zene_lehetoseg_id && (!zene_id || !buli_id)) || !tagok_id || zene_szavazat === undefined) {
+      return res.status(400).json({
+        error: "A zene_lehetoseg_id (vagy zene_id es buli_id), tagok_id es zene_szavazat mezok kotelezok!"
+      });
+    }
+
+    // fix mufajnal elso szavazatkor jon letre
+    if (!zene_lehetoseg_id) {
+      const [lehetosegSorok] = await pool.query(
+        "SELECT zene_lehetoseg_id FROM zene_lehetosegek WHERE zene_id = ? AND buli_id = ?",
+        [zene_id, buli_id]
+      );
+
+      if (lehetosegSorok.length > 0) {
+        zene_lehetoseg_id = lehetosegSorok[0].zene_lehetoseg_id;
+      } else {
+        const [uj] = await pool.query(
+          "INSERT INTO zene_lehetosegek (zene_id, buli_id) VALUES (?, ?)",
+          [zene_id, buli_id]
+        );
+        zene_lehetoseg_id = uj.insertId;
+      }
     }
 
     const [mar] = await pool.query(

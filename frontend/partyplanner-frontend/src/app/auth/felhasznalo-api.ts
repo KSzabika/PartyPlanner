@@ -19,12 +19,13 @@ export class FelhasznaloApi {
   }
 
   // Regisztráció
-  regisztracio(nev: string, email: string, jelszo: string): Observable<Bejelentkezett> {
+  regisztracio(nev: string, email: string, jelszo: string, szuletesiDatum: string): Observable<Bejelentkezett> {
     return this.http
       .post<Bejelentkezett>(`${API}/felhasznalok/regisztracio`, {
         felhasznalo_nev: nev,
         felhasznalo_email: email,
         felhasznalo_jelszo: jelszo,
+        felhasznalo_szuletesi_datum: szuletesiDatum,
       })
       .pipe(catchError(hibaKezeles));
   }

@@ -1,18 +1,12 @@
-.cimsor {
-  display: block;
-  margin-bottom: 6px;
-  font-weight: bold;
+.kartya-fej {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
 }
 
-select {
-  width: 100%;
-  max-width: 420px;
-  margin-bottom: 14px;
-  padding: 10px 12px;
-  border: 1px solid #ddd6fe;
-  border-radius: 10px;
-  font-size: 15px;
-  background: white;
+.kartya-fej h3 {
+  margin: 0;
 }
 
 .borito {
@@ -25,4 +19,150 @@ select {
   border-radius: 10px;
   background: linear-gradient(135deg, #ddd6fe, #fbcfe8);
   font-size: 22px;
+}
+
+.kitolt .cimke {
+  margin-left: 6px;
+}
+
+.sav.vekony {
+  height: 6px;
+  margin: 6px 0 0;
+}
+
+.kicsi-gomb {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+/* ---------- Dalok (Deezer keresés) ---------- */
+
+.kartya + .kartya {
+  margin-top: 18px;
+}
+
+.kereso {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.kereso input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ddd6fe;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.kereso input:focus {
+  outline: 2px solid #a78bfa;
+  outline-offset: 1px;
+}
+
+.kereso-allapot {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  font-size: 13px;
+}
+
+.talalatok {
+  max-height: 360px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #f5f3ff;
+}
+
+.talalat-cim {
+  margin: 6px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #6d28d9;
+}
+
+.talalat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+}
+
+.talalat .kitolt {
+  flex: 1;
+  min-width: 0;
+}
+
+.talalat strong,
+.talalat .halvany {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.borito-kep {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.borito-kep.kicsi,
+.borito.kicsi {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+.helyezes {
+  width: 20px;
+  flex-shrink: 0;
+  text-align: center;
+  font-weight: 700;
+  color: #7c3aed;
+}
+
+/* Fix oszlopok: minden gombtípus mindig ugyanott van, akkor is, ha egy sorból hiányzik egy gomb */
+.dal-gombok {
+  display: grid;
+  grid-template-columns: 82px 70px 112px 32px;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.dal-gombok .gomb {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.g-deezer { grid-column: 1; }
+.g-spotify { grid-column: 2; }
+.g-szavaz { grid-column: 3; }
+.g-torol { grid-column: 4; padding-left: 0; padding-right: 0; }
+
+/* Keskeny kijelzőn a gombsor a dal alá kerül */
+@media (max-width: 640px) {
+  .lista li:has(.dal-gombok) {
+    flex-wrap: wrap;
+  }
+
+  .dal-gombok {
+    width: 100%;
+    grid-template-columns: 1fr 1fr 1.4fr 32px;
+  }
+}
+
+a.gomb {
+  text-decoration: none;
 }

@@ -1,14 +1,16 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { form, FormField, FormRoot, required, email, minLength, validate } from '@angular/forms/signals';
 import { AuthStore } from '../../auth/auth-store';
 import { FelhasznaloApi } from '../../auth/felhasznalo-api';
 import { Fejlec } from '../../komponensek/fejlec/fejlec';
+import { mentesTorles, mentettModell } from '../../segedek';
 
 interface RegisztracioAdatok {
   nev: string;
   email: string;
+  szuletesiDatum: string;
   jelszo: string;
   jelszoUjra: string;
 }
@@ -24,12 +26,12 @@ export class Regisztracio {
   private readonly authStore = inject(AuthStore);
   private readonly router = inject(Router);
 
-  protected readonly modell = signal<RegisztracioAdatok>({
-    nev: '',
-    email: '',
-    jelszo: '',
-    jelszoUjra: '',
-  });
+  // Frissítéskor megmarad
+  protected readonly modell = mentettModell<RegisztracioAdatok>(
+    'regisztracio-urlap',
+    { nev: '', email: '', szuletesiDatum: '', jelszo: '', jelszoUjra: '' },
+    ['jelszo', 'jelszoUjra'],
+  );
 
   // Űrlap
   protected readonly regForm = form(
@@ -39,6 +41,13 @@ export class Regisztracio {
       minLength(path.nev, 3, { message: 'Legalább 3 karakter legyen.' });
       required(path.email, { message: 'Az e-mail-cím kötelező.' });
       email(path.email, { message: 'Ez nem érvényes e-mail-cím.' });
+      required(path.szuletesiDatum, { message: 'A születési dátum kötelező.' });
+      // Nem jövőbeli
+      validate(path.szuletesiDatum, ({ value }) =>
+        value() && new Date(value()) > new Date()
+          ? { kind: 'jovobeli', message: 'A születési dátum nem lehet a jövőben.' }
+          : null,
+      );
       required(path.jelszo, { message: 'A jelszó kötelező.' });
       minLength(path.jelszo, 6, { message: 'A jelszó legalább 6 karakter legyen.' });
       // Jelszó egyezés
@@ -53,13 +62,14 @@ export class Regisztracio {
           const adatok = f().value();
           try {
             const uj = await firstValueFrom(
-              this.api.regisztracio(adatok.nev.trim(), adatok.email.trim(), adatok.jelszo),
+              this.api.regisztracio(adatok.nev.trim(), adatok.email.trim(), adatok.jelszo, adatok.szuletesiDatum),
             );
             this.authStore.belep({
               felhasznalo_id: uj.felhasznalo_id,
               felhasznalo_nev: uj.felhasznalo_nev,
               felhasznalo_email: uj.felhasznalo_email,
             });
+            mentesTorles('regisztracio-urlap');
             await this.router.navigateByUrl('/bulik');
             return null;
           } catch (hiba) {

@@ -1,13 +1,14 @@
-import { Component, computed, input } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { Component, computed, input, signal } from '@angular/core';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
-import { EtelItal, Kiadas, NaploBejegyzes, Osszesites, Tag, Teendo, Zene } from '../../../modellek';
+import { EtelItal, Kiadas, NaploBejegyzes, Osszesites, PlaylistDal, Tag, Teendo } from '../../../modellek';
 import { vegpontok } from '../../../api';
-import { monogram, szazalek } from '../../../segedek';
+import { monogram, szazalek, vezetok } from '../../../segedek';
+import { Felugro } from '../../../komponensek/felugro/felugro';
 
 @Component({
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, NgTemplateOutlet, Felugro],
   selector: 'app-attekintes',
   templateUrl: './attekintes.html',
   styleUrl: './attekintes.css',
@@ -24,7 +25,7 @@ export class Attekintes {
   protected readonly etelital = httpResource<EtelItal[]>(() => vegpontok.etelital(this.id()), {
     defaultValue: [],
   });
-  protected readonly zenek = httpResource<Zene[]>(() => vegpontok.zene(this.id()), { defaultValue: [] });
+  protected readonly dalok = httpResource<PlaylistDal[]>(() => vegpontok.playlist(this.id()), { defaultValue: [] });
   protected readonly naplo = httpResource<NaploBejegyzes[]>(() => vegpontok.naplo(this.id()), {
     defaultValue: [],
   });
@@ -43,15 +44,11 @@ export class Attekintes {
     this.teendok.hasValue() ? this.teendok.value().filter((t) => t.teendo_statusz === 1).length : 0,
   );
 
-  protected readonly vezetoEtel = computed(() => vezeto(this.etelital.hasValue() ? this.etelital.value() : []));
-  protected readonly vezetoZene = computed(() => vezeto(this.zenek.hasValue() ? this.zenek.value() : []));
+  protected readonly vezetoEtel = computed(() => vezetok(this.etelital.hasValue() ? this.etelital.value() : []));
+  protected readonly vezetoDal = computed(() => vezetok(this.dalok.hasValue() ? this.dalok.value() : []));
+
+  protected readonly esemenyekLatszik = signal(false);
 
   protected readonly monogram = monogram;
 }
 
-function vezeto<T extends { igen_szavazatok: number }>(lista: T[]): T | null {
-  return lista.reduce<T | null>(
-    (legjobb, e) => (legjobb === null || Number(e.igen_szavazatok) > Number(legjobb.igen_szavazatok) ? e : legjobb),
-    null,
-  );
-}

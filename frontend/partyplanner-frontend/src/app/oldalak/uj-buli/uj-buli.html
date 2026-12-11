@@ -1,0 +1,38 @@
+<app-fejlec />
+
+<main class="urlap-oldal">
+  <!-- Űrlap -->
+  <form class="kartya urlap" [formRoot]="buliForm">
+    <h1>Új buli</h1>
+
+    <label class="mezo">
+      <span>Buli neve *</span>
+      <input [formField]="buliForm.nev" />
+    </label>
+    @if (buliForm.nev().touched()) {
+      @for (hiba of buliForm.nev().errors(); track hiba.kind) {
+        <p class="hibauzenet">{{ hiba.message }}</p>
+      }
+    }
+
+    <label class="mezo">
+      <span>Dátum *</span>
+      <input type="date" max="9999-12-31" [formField]="buliForm.datum" />
+    </label>
+    @if (buliForm.datum().touched()) {
+      @for (hiba of buliForm.datum().errors(); track hiba.kind) {
+        <p class="hibauzenet">{{ hiba.message }}</p>
+      }
+    }
+
+    <label class="mezo">
+      <span>Helyszín</span>
+      <input [formField]="buliForm.helyszin" />
+    </label>
+
+    <button type="submit" class="gomb gomb-lila teljes" [disabled]="buliForm().submitting()">
+      {{ buliForm().submitting() ? 'Létrehozás…' : 'Létrehozás' }}
+    </button>
+    <button type="button" class="gomb teljes" routerLink="/bulik">Mégse</button>
+  </form>
+</main>

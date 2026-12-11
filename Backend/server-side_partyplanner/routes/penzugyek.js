@@ -40,16 +40,17 @@ router.post("/", async (req, res) => {
   try {
     const { buli_id, tagok_id, penzugy_megnevezes, penzugy_osszeg, penzugy_befizetett } = req.body;
 
-    if (!buli_id || !tagok_id || !penzugy_megnevezes || penzugy_osszeg === undefined) {
+    // tagok_id nelkul vallalhato
+    if (!buli_id || !penzugy_megnevezes || penzugy_osszeg === undefined) {
       return res.status(400).json({
-        error: "A buli_id, tagok_id, penzugy_megnevezes es penzugy_osszeg mezok kotelezok!"
+        error: "A buli_id, penzugy_megnevezes es penzugy_osszeg mezok kotelezok!"
       });
     }
 
     const [eredmeny] = await pool.query(
       `INSERT INTO penzugyek (buli_id, tagok_id, penzugy_megnevezes, penzugy_osszeg, penzugy_fenntartas, penzugy_befizetett)
        VALUES (?, ?, ?, ?, ?, ?)`,
-      [buli_id, tagok_id, penzugy_megnevezes, penzugy_osszeg, penzugy_osszeg, penzugy_befizetett || 0]
+      [buli_id, tagok_id || null, penzugy_megnevezes, penzugy_osszeg, penzugy_osszeg, penzugy_befizetett || 0]
     );
 
     const [infoSorok] = await pool.query(
@@ -74,6 +75,61 @@ router.post("/", async (req, res) => {
   } catch (hiba) {
     console.error(hiba);
     res.status(500).json({ error: "Szerverhiba a kiadas rogzitesekor." });
+  }
+});
+
+// kiadas modositasa
+router.put("/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { penzugy_megnevezes, penzugy_osszeg, tagok_id } = req.body;
+
+    if (!penzugy_megnevezes || penzugy_osszeg === undefined) {
+      return res.status(400).json({ error: "A penzugy_megnevezes es penzugy_osszeg mezok kotelezok!" });
+    }
+
+    const [eredmeny] = await pool.query(
+      `UPDATE penzugyek
+       SET penzugy_megnevezes = ?, penzugy_osszeg = ?, penzugy_fenntartas = ?, tagok_id = ?,
+           penzugy_befizetett = LEAST(penzugy_befizetett, ?)
+       WHERE penzugy_id = ?`,
+      [penzugy_megnevezes, penzugy_osszeg, penzugy_osszeg, tagok_id || null, penzugy_osszeg, id]
+    );
+
+    if (eredmeny.affectedRows === 0) {
+      return res.status(404).json({ error: "A kiadas nem talalhato!" });
+    }
+
+    res.json({ penzugy_id: Number(id), penzugy_megnevezes, penzugy_osszeg, tagok_id: tagok_id || null });
+  } catch (hiba) {
+    console.error(hiba);
+    res.status(500).json({ error: "Szerverhiba a kiadas modositasakor." });
+  }
+});
+
+// kiadas vallalasa
+router.put("/:id/vallalas", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { tagok_id } = req.body;
+
+    if (!tagok_id) {
+      return res.status(400).json({ error: "A tagok_id mezo kotelezo!" });
+    }
+
+    const [eredmeny] = await pool.query(
+      "UPDATE penzugyek SET tagok_id = ? WHERE penzugy_id = ? AND tagok_id IS NULL",
+      [tagok_id, id]
+    );
+
+    if (eredmeny.affectedRows === 0) {
+      return res.status(400).json({ error: "Ezt a kiadast mar valaki vallalta!" });
+    }
+
+    res.json({ penzugy_id: Number(id), tagok_id });
+  } catch (hiba) {
+    console.error(hiba);
+    res.status(500).json({ error: "Szerverhiba a vallalaskor." });
   }
 });
 
