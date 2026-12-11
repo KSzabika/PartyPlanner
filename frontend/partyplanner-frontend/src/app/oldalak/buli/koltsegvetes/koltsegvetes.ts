@@ -89,6 +89,12 @@ export class Koltsegvetes {
     return fo > 0 ? Math.ceil(teljes / fo) : 0;
   });
 
+  // Egy tétel fejenkénti része elosztáskor
+  protected reszOsszeg(osszeg: number | string): number {
+    const fo = this.fizetok().length;
+    return fo > 0 ? Math.ceil(Number(osszeg) / fo) : 0;
+  }
+
   // Kapcsoló
   protected async elosztasValt(bekapcsolva: boolean): Promise<void> {
     await this.muvelet(this.buliApi.elosztas(Number(this.id()), bekapcsolva));

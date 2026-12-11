@@ -92,11 +92,13 @@
           @let nev = felelos(k.tagok_id);
           <li>
             <div class="kiadas-sor">
-              <span class="monogram">{{ nev ? monogram(nev) : '?' }}</span>
+              <span class="monogram" [class.osztott]="elosztasBe()">{{ elosztasBe() ? '÷' : nev ? monogram(nev) : '?' }}</span>
               <div class="kitolt">
                 <strong>{{ k.penzugy_megnevezes }}</strong>
                 <div class="halvany">
-                  @if (nev) {
+                  @if (elosztasBe()) {
+                    <span class="cimke cimke-lila">Elosztva {{ fizetok().length }} fő között</span>
+                  } @else if (nev) {
                     {{ nev }} vállalta · befizetve {{ k.penzugy_befizetett }} Ft
                   } @else {
                     <span class="cimke cimke-sarga">Vállalható</span>
@@ -106,9 +108,22 @@
               <strong>{{ k.penzugy_osszeg }} Ft</strong>
             </div>
 
+            <!-- Elosztás: mindenki a részével -->
+            @if (elosztasBe()) {
+              <ul class="reszesek">
+                @for (t of fizetok(); track t.tagok_id) {
+                  <li [class.sajat]="t.tagok_id === sajatTag()?.tagok_id">
+                    <span class="monogram kicsi">{{ monogram(t.felhasznalo_nev) }}</span>
+                    <span>{{ t.tagok_id === sajatTag()?.tagok_id ? 'Te' : t.felhasznalo_nev }}</span>
+                    <b>{{ reszOsszeg(k.penzugy_osszeg) }} Ft</b>
+                  </li>
+                }
+              </ul>
+            }
+
             <!-- Műveletek -->
             <div class="kiadas-gombok">
-              @if (k.tagok_id === null && sajatTag()) {
+              @if (!elosztasBe() && k.tagok_id === null && sajatTag()) {
                 <button class="gomb gomb-lila kicsi-gomb" [disabled]="folyamatban()" (click)="vallal(k)">
                   Vállalom
                 </button>

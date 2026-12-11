@@ -180,3 +180,40 @@
     align-items: start;
   }
 }
+
+/* Elosztott tétel résztvevői */
+.monogram.osztott {
+  background: linear-gradient(135deg, #7c3aed, #ec4899);
+  color: #fff;
+  font-size: 18px;
+}
+
+.reszesek {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+  padding: 0;
+}
+
+.reszesek li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--keret);
+  background: var(--felulet-2);
+  font-size: 13px;
+}
+
+.reszesek li.sajat {
+  border-color: var(--rozsa);
+}
+
+.reszesek .monogram.kicsi {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
