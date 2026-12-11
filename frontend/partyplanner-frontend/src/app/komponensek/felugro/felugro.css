@@ -33,12 +33,12 @@
   border: none;
   background: none;
   font-size: 18px;
-  color: #6b6880;
+  color: var(--halvany);
   cursor: pointer;
 }
 
 .bezar-gomb:hover {
-  color: #7c3aed;
+  color: var(--lila);
 }
 
 /* Görgethető */

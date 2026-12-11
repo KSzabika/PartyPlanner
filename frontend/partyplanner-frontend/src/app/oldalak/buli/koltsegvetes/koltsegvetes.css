@@ -24,7 +24,7 @@
 .osszesen {
   margin-top: 8px;
   padding-top: 12px;
-  border-top: 2px solid #ede9fe;
+  border-top: 2px solid var(--keret);
 }
 
 .teljes {
@@ -37,7 +37,7 @@
   margin: 12px 0 0;
   padding: 10px;
   border-radius: 10px;
-  background: #f5f3ff;
+  background: var(--felulet-2);
 }
 
 .elosztas li {
@@ -49,7 +49,7 @@
 
 .elosztas li.sajat {
   font-weight: bold;
-  color: #5b21b6;
+  color: var(--lila-sotet);
 }
 
 /* Kapcsoló */
@@ -73,7 +73,7 @@
   height: 24px;
   flex-shrink: 0;
   border-radius: 999px;
-  background: #ddd6fe;
+  background: var(--keret);
   transition: background 0.2s;
 }
 
@@ -85,12 +85,12 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: white;
+  background: var(--felulet);
   transition: left 0.2s;
 }
 
 .kapcsolo input:checked + .csuszka {
-  background: #7c3aed;
+  background: var(--lila);
 }
 
 .kapcsolo input:checked + .csuszka::after {
@@ -98,7 +98,7 @@
 }
 
 .kapcsolo input:focus-visible + .csuszka {
-  outline: 2px solid #7c3aed;
+  outline: 2px solid var(--lila);
   outline-offset: 2px;
 }
 
@@ -144,7 +144,7 @@
   margin: 10px 0 4px;
   padding: 12px;
   border-radius: 10px;
-  background: #f5f3ff;
+  background: var(--felulet-2);
 }
 
 .sav.vekony {
@@ -155,10 +155,10 @@
 .mezo select {
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid #ddd6fe;
+  border: 1px solid var(--keret);
   border-radius: 10px;
   font-size: 15px;
-  background: white;
+  background: var(--felulet);
 }
 
 .urlap-gombok {

@@ -20,7 +20,7 @@
 
 .monogramok .monogram {
   margin-right: -6px;
-  border: 2px solid white;
+  border: 2px solid var(--felulet);
 }
 
 .pipalista,
@@ -37,12 +37,12 @@
 }
 
 .pipalista li.kesz {
-  color: #6b6880;
+  color: var(--halvany);
   text-decoration: line-through;
 }
 
 .naplo li {
-  border-bottom: 1px solid #f1f0f7;
+  border-bottom: 1px solid var(--keret);
 }
 
 .naplo li {
@@ -80,4 +80,117 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* Bento elrendezés */
+.racs {
+  grid-template-columns: repeat(12, 1fr);
+  gap: 18px;
+}
+
+.racs > .kartya {
+  position: relative;
+  overflow: hidden;
+  grid-column: span 4;
+  min-height: 190px;
+  padding: 22px 24px;
+  border-radius: 26px;
+}
+
+.racs > .kartya:nth-child(2),
+.racs > .kartya:nth-child(3) {
+  grid-column: span 4;
+}
+
+.racs > .kartya:nth-child(4) {
+  grid-column: span 5;
+}
+
+.racs > .kartya:nth-child(5) {
+  grid-column: span 3;
+}
+
+.racs > .kartya h3 {
+  font-size: 14px;
+  color: var(--halvany);
+  letter-spacing: 0.02em;
+}
+
+/* Playlist: bakelit */
+.racs > .kartya:nth-child(5) {
+  border: 0;
+  color: #fff;
+  background: linear-gradient(160deg, #312e81, #0f0a1f);
+  padding-bottom: 150px;
+}
+
+.racs > .kartya:nth-child(5) h3,
+.racs > .kartya:nth-child(5) .halvany {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.racs > .kartya:nth-child(5)::after {
+  content: '';
+  position: absolute;
+  right: -30px;
+  bottom: -30px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #f472b6 0 18%, #111 19% 21%, transparent 22%),
+    repeating-radial-gradient(circle, #181818 0 2px, #262626 2px 4px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  animation: forog 6s linear infinite;
+}
+
+@keyframes forog {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Napló: sárga cetli */
+.racs > .naplo-kartya {
+  grid-column: span 12;
+  background: var(--sarga);
+  color: #1b1530;
+  border: 0;
+}
+
+.racs > .naplo-kartya h3,
+.racs > .naplo-kartya .halvany {
+  color: rgba(27, 21, 48, 0.65);
+}
+
+.naplo-kartya .naplo li {
+  border-color: rgba(27, 21, 48, 0.12);
+}
+
+.naplo-kartya .monogram {
+  background: #1b1530;
+  color: var(--sarga);
+}
+
+/* Költségvetés sáv vastagabb */
+.racs .sav {
+  height: 14px;
+  margin: 14px 0;
+}
+
+@media (max-width: 1000px) {
+  .racs > .kartya,
+  .racs > .kartya:nth-child(n) {
+    grid-column: span 6;
+  }
+
+  .racs > .naplo-kartya {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 640px) {
+  .racs > .kartya:nth-child(n) {
+    grid-column: span 12;
+  }
 }

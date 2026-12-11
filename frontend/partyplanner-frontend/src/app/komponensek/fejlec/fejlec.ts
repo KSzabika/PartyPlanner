@@ -31,6 +31,16 @@ export class Fejlec {
     }
   }
 
+  // Téma váltása (sötét / világos)
+  protected readonly tema = signal(document.documentElement.dataset['tema'] ?? 'sotet');
+
+  protected temaValt(): void {
+    const uj = this.tema() === 'sotet' ? 'vilagos' : 'sotet';
+    this.tema.set(uj);
+    document.documentElement.dataset['tema'] = uj;
+    localStorage.setItem('tema', uj);
+  }
+
   // Kilépés
   protected kilep(): void {
     this.authStore.kilep();

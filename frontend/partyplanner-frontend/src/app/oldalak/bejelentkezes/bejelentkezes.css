@@ -9,8 +9,8 @@
 
 .szem {
   width: 44px;
-  border: 1px solid #ddd6fe;
+  border: 1px solid var(--keret);
   border-radius: 10px;
-  background: white;
+  background: var(--felulet);
   cursor: pointer;
 }

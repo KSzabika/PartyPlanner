@@ -12,7 +12,7 @@
 }
 
 .oszlop {
-  background: #ede9fe;
+  background: var(--keret);
   border-radius: 14px;
   padding: 14px;
   min-height: 160px;
@@ -23,18 +23,18 @@
   font-size: 13px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #5b21b6;
+  color: var(--lila-sotet);
 }
 
 .db {
   margin-left: 6px;
   padding: 1px 8px;
   border-radius: 999px;
-  background: white;
+  background: var(--felulet);
 }
 
 .teendo {
-  background: white;
+  background: var(--felulet);
   border-radius: 10px;
   padding: 12px;
   margin-bottom: 10px;
@@ -42,7 +42,7 @@
 
 .teendo.kesz strong {
   text-decoration: line-through;
-  color: #6b6880;
+  color: var(--halvany);
 }
 
 .felelos {
@@ -85,10 +85,10 @@
 .mezo select {
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid #ddd6fe;
+  border: 1px solid var(--keret);
   border-radius: 10px;
   font-size: 15px;
-  background: white;
+  background: var(--felulet);
 }
 
 .urlap-gombok {

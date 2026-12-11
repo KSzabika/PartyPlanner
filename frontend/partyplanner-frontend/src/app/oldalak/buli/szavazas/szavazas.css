@@ -40,7 +40,7 @@
   margin-bottom: 12px;
   padding: 12px;
   border-radius: 10px;
-  background: #f5f3ff;
+  background: var(--felulet-2);
 }
 
 .urlap-gombok {

@@ -20,7 +20,7 @@
 .meghivo-kod {
   font-size: 24px;
   letter-spacing: 3px;
-  color: #7c3aed;
+  color: var(--lila);
 }
 
 .reszvetel {

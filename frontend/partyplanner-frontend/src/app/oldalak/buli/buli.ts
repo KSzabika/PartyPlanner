@@ -68,6 +68,18 @@ export class BuliOldal {
 
   protected readonly attekintesen = computed(() => this.url().includes('/attekintes'));
 
+  // Visszaszámlálás
+  protected readonly hatralevoNapok = computed(() => {
+    if (!this.buli.hasValue()) return -1;
+    const buliNapja = new Date(this.buli.value().buli_datum);
+    buliNapja.setHours(0, 0, 0, 0);
+    const ma = new Date();
+    ma.setHours(0, 0, 0, 0);
+    return Math.round((buliNapja.getTime() - ma.getTime()) / 86_400_000);
+  });
+
+  protected readonly hatralevoHetek = computed(() => Math.max(0, Math.floor(this.hatralevoNapok() / 7)));
+
   protected readonly szerkesztes = signal(false);
   protected readonly torlesKerdes = signal(false);
   protected readonly torlesFolyamatban = signal(false);

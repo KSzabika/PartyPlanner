@@ -3,9 +3,36 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 14px 24px;
-  background: white;
-  border-bottom: 1px solid #e8e5f0;
+  padding: 14px 32px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--hatter) 72%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--keret);
+}
+
+.tema-gomb {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--keret);
+  background: var(--felulet);
+  color: var(--szoveg);
+  cursor: pointer;
+}
+
+.tema-gomb:hover {
+  border-color: var(--lila);
+}
+
+.monogram {
+  border-radius: 12px;
+  background: var(--sarga);
+  color: #1b1530;
+  transform: rotate(-6deg);
 }
 
 .logo {
@@ -14,7 +41,7 @@
   gap: 10px;
   font-size: 20px;
   font-weight: bold;
-  color: #1f1a33;
+  color: var(--szoveg);
   text-decoration: none;
 }
 
@@ -31,11 +58,11 @@
   font-family: 'Segoe UI', Inter, Arial, Helvetica, sans-serif;
   font-weight: 800;
   letter-spacing: -0.5px;
-  color: #1f1a33;
+  color: var(--szoveg);
 }
 
 .logo-atmenet {
-  background: linear-gradient(90deg, #7c3aed, #ec4899);
+  background: linear-gradient(90deg, var(--lila), var(--rozsa));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -49,7 +76,7 @@
 
 .meghivo {
   padding: 8px 14px;
-  border: 1px solid #ddd6fe;
+  border: 1px solid var(--keret);
   border-radius: 10px;
   font-size: 14px;
 }
@@ -57,10 +84,10 @@
 .masol {
   margin-left: 6px;
   padding: 3px 8px;
-  border: 1px solid #ddd6fe;
+  border: 1px solid var(--keret);
   border-radius: 6px;
-  background: white;
-  color: #7c3aed;
+  background: var(--felulet);
+  color: var(--lila);
   font-size: 12px;
   cursor: pointer;
 }

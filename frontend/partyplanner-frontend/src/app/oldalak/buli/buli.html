@@ -1,11 +1,5 @@
 <app-fejlec [meghivoKod]="buli.hasValue() && host() ? buli.value().meghivo_kod : undefined" />
 
-<!-- Fülek -->
-<nav class="fulek">
-  @for (f of fulek; track f.utvonal) {
-    <a [routerLink]="f.utvonal" routerLinkActive="aktiv" ariaCurrentWhenActive="page">{{ f.cim }}</a>
-  }
-</nav>
 
 <main class="oldal">
   @if (buli.isLoading()) {
@@ -20,26 +14,56 @@
   }
 
   @if (buli.hasValue()) {
-    <div class="buli-fej">
-      <a class="gomb vissza" routerLink="/bulik">← Vissza a bulijaimhoz</a>
+    <a class="vissza" routerLink="/bulik">← Bulijaim</a>
 
-      <div class="cim-sor">
+    <!-- Belépőjegy -->
+    <section class="jegy">
+      <div class="jegy-fo">
+        <span class="hatter-szam" aria-hidden="true">{{ buli.value().buli_datum | date: 'dd' }}</span>
+        @if (hatralevoNapok() >= 0) {
+          <svg class="matrica" viewBox="0 0 120 120" aria-hidden="true">
+            <defs><path id="matrica-kor" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" /></defs>
+            <circle cx="60" cy="60" r="58" fill="#fde047" />
+            <g class="forog">
+              <text font-size="12.5" font-weight="800" letter-spacing="3" fill="#1b1530"><textPath href="#matrica-kor">BULI • PARTI • ÜNNEP • BULI • PARTI • ÜNNEP •</textPath></text>
+            </g>
+            <text x="60" y="68" text-anchor="middle" font-size="26" font-weight="800" fill="#1b1530">{{ hatralevoNapok() === 0 ? 'MA' : hatralevoNapok() }}</text>
+            <text x="60" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#1b1530">{{ hatralevoNapok() === 0 ? 'LESZ!' : 'NAP MÚLVA' }}</text>
+          </svg>
+        }
+        <span class="szerep"><i></i>{{ host() ? 'Te vagy a házigazda' : 'Vendég vagy' }}</span>
         <h1>{{ buli.value().buli_nev }}</h1>
-        <!-- Host, csak az Áttekintésen -->
+        <div class="adatok">
+          <div><span>Dátum</span>{{ buli.value().buli_datum | date: 'yyyy. MM. dd.' }}</div>
+          @if (buli.value().buli_helyszin) {
+            <div><span>Helyszín</span>{{ buli.value().buli_helyszin }}</div>
+          }
+        </div>
+      </div>
+      <div class="jegy-csonk">
+        <p class="kis-cim">Visszaszámlálás</p>
+        <div class="szamlalo">
+          <div><b>{{ hatralevoNapok() > 0 ? hatralevoNapok() : 0 }}</b><small>nap</small></div>
+          <div><b>{{ hatralevoHetek() }}</b><small>hét</small></div>
+        </div>
         @if (host() && attekintesen()) {
           <div class="host-gombok">
             <button class="gomb" (click)="szerkesztesNyit()">Szerkesztés</button>
             <button class="gomb torles-gomb" (click)="torlesHiba.set(''); torlesKerdes.set(true)">Törlés</button>
           </div>
+        } @else {
+          <p class="kis-cim">Belépőjegy · #PP-{{ buli.value().buli_id }}</p>
+          <div class="vonalkod"></div>
         }
       </div>
-      <p class="halvany">
-        📅 {{ buli.value().buli_datum | date: 'yyyy. MM. dd.' }}
-        @if (buli.value().buli_helyszin) {
-          · 📍 {{ buli.value().buli_helyszin }}
-        }
-      </p>
-    </div>
+    </section>
+
+    <!-- Fülek -->
+    <nav class="fulek">
+      @for (f of fulek; track f.utvonal) {
+        <a [routerLink]="f.utvonal" routerLinkActive="aktiv" ariaCurrentWhenActive="page">{{ f.cim }}</a>
+      }
+    </nav>
 
     <!-- Szerkesztés -->
     @if (szerkesztes()) {

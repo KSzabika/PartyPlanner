@@ -1,7 +1,7 @@
 :host {
   display: block;
   font-family: Arial, Helvetica, sans-serif;
-  color: #1f1a33;
+  color: var(--szoveg);
 }
 
 * {
@@ -13,8 +13,9 @@
   justify-content: space-between;
   align-items: center;
   padding: 18px 40px;
-  background: white;
-  border-bottom: 1px solid #e8e5f0;
+  background: color-mix(in srgb, var(--hatter) 72%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--keret);
 }
 
 .logo {
@@ -38,11 +39,11 @@
   font-family: 'Segoe UI', Inter, Arial, Helvetica, sans-serif;
   font-weight: 800;
   letter-spacing: -0.5px;
-  color: #1f1a33;
+  color: var(--szoveg);
 }
 
 .logo-atmenet {
-  background: linear-gradient(90deg, #7c3aed, #ec4899);
+  background: linear-gradient(90deg, var(--lila), var(--rozsa));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -57,25 +58,27 @@
 }
 
 .gomb-lila {
-  background: #7c3aed;
+  background: linear-gradient(135deg, #7c3aed, #ec4899);
+  border-color: transparent !important;
+  color: #fff;
   color: white;
-  border: 1px solid #7c3aed;
+  border: 1px solid var(--lila);
   box-shadow: 0 6px 15px rgba(124, 58, 237, 0.3);
 }
 
 .gomb-lila:hover {
-  background: #5b21b6;
+  filter: brightness(1.08);
 }
 
 .gomb-feher {
-  background: white;
-  color: #1f1a33;
-  border: 1px solid #ddd6fe;
+  background: var(--felulet);
+  color: var(--szoveg);
+  border: 1px solid var(--keret);
 }
 
 .gomb-feher:hover {
-  border-color: #7c3aed;
-  color: #7c3aed;
+  border-color: var(--lila);
+  color: var(--lila);
 }
 
 .gombok {
@@ -87,7 +90,7 @@
   min-height: calc(100vh - 85px);
   display: flex;
   align-items: center;
-  background: linear-gradient(135deg, #f5f3ff, #fdf2f8);
+  background: transparent;
 }
 
 .tartalom {
@@ -112,7 +115,7 @@
 
 .szines-szoveg {
   display: block;
-  background: linear-gradient(90deg, #7c3aed, #ec4899);
+  background: linear-gradient(90deg, var(--lila), var(--rozsa));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -121,14 +124,14 @@
 .szoveg p {
   max-width: 520px;
   margin: 0 0 35px;
-  color: #6b6880;
+  color: var(--halvany);
   font-size: 22px;
 }
 
 .kartya {
   flex: 1.2;
   padding: 35px;
-  background: white;
+  background: var(--felulet);
   border-radius: 20px;
   box-shadow: 0 20px 40px rgba(76, 29, 149, 0.15);
 }
@@ -136,13 +139,13 @@
 .kartya h2 {
   margin: 0 0 5px;
   font-size: 28px;
-  color: #5b21b6;
+  color: var(--lila-sotet);
 }
 
 .kartya p {
   margin: 0 0 25px;
   font-size: 17px;
-  color: #6b6880;
+  color: var(--halvany);
 }
 
 .lista {
@@ -156,8 +159,8 @@
   flex-direction: column;
   gap: 15px;
   padding: 24px 20px;
-  background: #f5f3ff;
-  border: 1px solid #ede9fe;
+  background: var(--felulet-2);
+  border: 1px solid var(--keret);
   border-radius: 16px;
 }
 
@@ -168,7 +171,7 @@
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: white;
+  background: var(--felulet);
   font-size: 30px;
 }
 
@@ -222,4 +225,26 @@
     grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
+}
+
+/* Kreatív címsor */
+.szoveg h1 {
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -2.5px;
+}
+
+.kartya {
+  border-radius: 28px;
+  box-shadow: var(--arnyek);
+}
+
+.doboz {
+  border-radius: 18px;
+  border: 1px solid var(--keret);
+  transition: transform 0.15s;
+}
+
+.doboz:hover {
+  transform: translateY(-3px) rotate(-1deg);
 }
