@@ -1,8 +1,8 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { DatePipe, formatDate } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { filter, firstValueFrom, map } from 'rxjs';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { Buli, Tag } from '../../modellek';
@@ -56,6 +56,25 @@ export class BuliOldal {
     { utvonal: 'szavazas', cim: 'Szavazás' },
     { utvonal: 'playlist', cim: 'Playlist' },
   ];
+
+  // Fülváltáskor maradjon a görgetés
+  private readonly gorgetesMegtartas = this.router.events
+    .pipe(
+      filter((e) => e instanceof NavigationStart || e instanceof NavigationEnd),
+      takeUntilDestroyed(),
+    )
+    .subscribe((e) => {
+      const fo = document.querySelector<HTMLElement>('main.oldal');
+      if (!fo) return;
+      if (e instanceof NavigationStart) {
+        fo.dataset['gorgetes'] = String(window.scrollY);
+        fo.style.minHeight = fo.offsetHeight + 'px';
+      } else {
+        const y = Number(fo.dataset['gorgetes'] ?? 0);
+        requestAnimationFrame(() => window.scrollTo({ top: y }));
+        setTimeout(() => (fo.style.minHeight = ''), 1500);
+      }
+    });
 
   // Aktuális fül
   private readonly url = toSignal(

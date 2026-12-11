@@ -1,14 +1,22 @@
 /* Vissza link */
 .vissza {
-  display: inline-block;
-  margin-bottom: 14px;
-  color: var(--halvany);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--keret);
+  background: var(--felulet);
+  color: var(--szoveg);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
+  box-shadow: var(--arnyek);
 }
 
 .vissza:hover {
+  border-color: var(--lila);
   color: var(--lila);
 }
 
