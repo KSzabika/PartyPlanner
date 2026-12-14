@@ -44,6 +44,18 @@ export class Bulijaim {
     (this.bulik.hasValue() ? this.bulik.value() : []).filter((b) => !this.lezajlott(b)),
   );
 
+  protected readonly nev = computed(() => this.authStore.felhasznalo()?.felhasznalo_nev ?? '');
+
+  // Napok a legközelebbi buliig (null, ha nincs ilyen)
+  protected readonly kovetkezoNap = computed(() => {
+    const napok = this.aktualis().map((b) => {
+      const nap = new Date(b.buli_datum);
+      nap.setHours(0, 0, 0, 0);
+      return Math.round((nap.getTime() - this.ma()) / 86_400_000);
+    });
+    return napok.length ? Math.min(...napok) : null;
+  });
+
   // Legutóbbi elöl
   protected readonly archivalt = computed(() =>
     (this.bulik.hasValue() ? this.bulik.value() : []).filter((b) => this.lezajlott(b)).reverse(),

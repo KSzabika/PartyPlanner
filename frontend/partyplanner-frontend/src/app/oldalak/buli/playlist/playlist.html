@@ -9,7 +9,7 @@
     <span class="halvany">Keresés: Deezer</span>
   </div>
 
-  @if (sajatTag()) {
+  @if (sajatTag() && !lezajlott()) {
     <div class="kereso">
       <input
         type="search"
@@ -96,12 +96,12 @@
             <a class="gomb kicsi-gomb g-deezer" [href]="d.dal_url" target="_blank" rel="noopener" title="Meghallgatás Deezer-en">▶ Deezer</a>
           }
           <a class="gomb kicsi-gomb g-spotify" [href]="spotifyLink(d)" target="_blank" rel="noopener" title="Keresés Spotify-on">Spotify</a>
-          @if (sajatTag()) {
+          @if (sajatTag() && !lezajlott()) {
             <button class="gomb kicsi-gomb g-szavaz" [class.gomb-lila]="d.sajat_szavazat" [disabled]="folyamatban()" (click)="dalSzavaz(d)">
               {{ d.sajat_szavazat ? '✔ Szavaztál' : '👍 Szavazok' }}
             </button>
           }
-          @if (torolheto(d)) {
+          @if (torolheto(d) && !lezajlott()) {
             <button class="gomb kicsi-gomb g-torol" [disabled]="folyamatban()" (click)="torol(d)" title="Törlés">✕</button>
           }
         </div>

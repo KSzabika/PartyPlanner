@@ -7,7 +7,8 @@ import { Tag, Teendo } from '../../../modellek';
 import { vegpontok } from '../../../api';
 import { AuthStore } from '../../../auth/auth-store';
 import { TeendokApi } from '../../../teendok-api';
-import { idoNormal, monogram, tagNeve } from '../../../segedek';
+import { hataridoCimke, idoNormal, monogram, tagNeve } from '../../../segedek';
+import { BuliAllapot } from '../buli-allapot';
 
 type Allapot = 'nyitott' | 'hozzarendelve' | 'kesz';
 
@@ -20,6 +21,9 @@ interface UjTeendoAdatok {
 
 const URES: UjTeendoAdatok = { nev: '', datum: '', ido: '', felelos: '' };
 
+// Gyűrű kerülete (r = 48)
+const KERULET = 2 * Math.PI * 48;
+
 @Component({
   imports: [DatePipe, FormField, FormRoot],
   selector: 'app-teendok',
@@ -27,6 +31,9 @@ const URES: UjTeendoAdatok = { nev: '', datum: '', ido: '', felelos: '' };
   styleUrl: './teendok.css',
 })
 export class Teendok {
+  // Lezajlott buli: csak olvasható
+  protected readonly lezajlott = inject(BuliAllapot).lezajlott;
+
   private readonly api = inject(TeendokApi);
   private readonly authStore = inject(AuthStore);
 
@@ -69,6 +76,40 @@ export class Teendok {
       },
     ];
   });
+
+  // ---------- Összegző ----------
+
+  private readonly lista = computed(() => (this.teendok.hasValue() ? this.teendok.value() : []));
+
+  protected readonly keszDb = computed(() => this.lista().filter((t) => t.teendo_statusz === 1).length);
+
+  protected readonly keszSzazalek = computed(() =>
+    this.lista().length ? Math.round((this.keszDb() / this.lista().length) * 100) : 0,
+  );
+
+  protected readonly gyuruIv = computed(() => `${(this.keszSzazalek() / 100) * KERULET} ${KERULET}`);
+
+  private readonly nyitottak = computed(() => this.lista().filter((t) => t.teendo_statusz !== 1));
+
+  protected readonly lejartDb = computed(
+    () => this.nyitottak().filter((t) => t.teendo_hatarido && new Date(t.teendo_hatarido) < new Date()).length,
+  );
+
+  // Legközelebbi, még nem lejárt határidő
+  protected readonly kovetkezo = computed(() => {
+    const most = Date.now();
+    return (
+      this.nyitottak()
+        .filter((t) => t.teendo_hatarido && new Date(t.teendo_hatarido).getTime() >= most)
+        .sort((a, b) => new Date(a.teendo_hatarido!).getTime() - new Date(b.teendo_hatarido!).getTime())[0] ??
+      null
+    );
+  });
+
+  // Határidő szövege és színe
+  protected hataridoCimke(t: Teendo): { szoveg: string; osztaly: string } {
+    return hataridoCimke(t.teendo_hatarido);
+  }
 
   protected readonly urlapLatszik = signal(false);
   protected readonly folyamatban = signal(false);

@@ -80,3 +80,29 @@ export function mentesTorles(kulcs: string): void {
   } catch {
   }
 }
+
+// Ezres tagolás: 12345 → 12 345
+export function ezres(szam: number | string): string {
+  return String(Math.round(Number(szam))).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+}
+
+// Látványterv színei a tételekhez
+const TETEL_SZINEK = ['var(--lila)', 'var(--rozsa)', 'var(--sarga)', 'var(--menta)', 'var(--narancs)'];
+export function tetelSzin(i: number): string {
+  return TETEL_SZINEK[i % TETEL_SZINEK.length];
+}
+
+// Teendő határidejének rövid, színezhető címkéje: lejárt / ma / holnap / N nap múlva
+export function hataridoCimke(hatarido: string | null): { szoveg: string; osztaly: string } {
+  if (!hatarido) return { szoveg: '', osztaly: '' };
+  const datum = new Date(hatarido);
+  if (datum.getTime() < Date.now()) return { szoveg: 'lejárt', osztaly: 'lejart' };
+  const nap = new Date(datum);
+  nap.setHours(0, 0, 0, 0);
+  const ma = new Date();
+  ma.setHours(0, 0, 0, 0);
+  const kulonbseg = Math.round((nap.getTime() - ma.getTime()) / 86_400_000);
+  if (kulonbseg === 0) return { szoveg: 'ma', osztaly: 'surgos' };
+  if (kulonbseg === 1) return { szoveg: 'holnap', osztaly: 'surgos' };
+  return { szoveg: `${kulonbseg} nap múlva`, osztaly: kulonbseg <= 3 ? 'surgos' : '' };
+}

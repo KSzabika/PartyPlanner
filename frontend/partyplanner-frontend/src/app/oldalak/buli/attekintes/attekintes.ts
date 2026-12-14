@@ -4,8 +4,14 @@ import { httpResource } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { EtelItal, Kiadas, NaploBejegyzes, Osszesites, PlaylistDal, Tag, Teendo } from '../../../modellek';
 import { vegpontok } from '../../../api';
-import { monogram, szazalek, vezetok } from '../../../segedek';
+import { ezres, hataridoCimke, monogram, szazalek, tagNeve, tetelSzin, vezetok } from '../../../segedek';
 import { Felugro } from '../../../komponensek/felugro/felugro';
+
+// Látványterv színei
+const ARC_SZINEK = ['#c4b5fd', '#f9a8d4', '#fde047', '#5eead4', '#fdba74', '#93c5fd'];
+const HONAPOK = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+// Gyűrű kerülete (r = 48)
+const KERULET = 2 * Math.PI * 48;
 
 @Component({
   imports: [RouterLink, DatePipe, NgTemplateOutlet, Felugro],
@@ -19,6 +25,7 @@ export class Attekintes {
   // GET kérések
   protected readonly tagok = httpResource<Tag[]>(() => vegpontok.tagok(this.id()), { defaultValue: [] });
   protected readonly osszesites = httpResource<Osszesites>(() => vegpontok.osszesites(this.id()));
+  protected readonly kiadasok = httpResource<Kiadas[]>(() => vegpontok.kiadasok(this.id()), { defaultValue: [] });
   protected readonly teendok = httpResource<Teendo[]>(() => vegpontok.teendok(this.id()), {
     defaultValue: [],
   });
@@ -30,25 +37,70 @@ export class Attekintes {
     defaultValue: [],
   });
 
-  protected readonly elfogadta = computed(() =>
-    this.tagok.hasValue() ? this.tagok.value().filter((t) => t.tagok_statusz === 1).length : 0,
-  );
+  // Résztvevők
+  private readonly tagLista = computed(() => (this.tagok.hasValue() ? this.tagok.value() : []));
+  protected readonly elfogadta = computed(() => this.tagLista().filter((t) => t.tagok_statusz === 1).length);
+  protected readonly nincsValasz = computed(() => this.tagLista().filter((t) => t.tagok_statusz === null).length);
+  protected readonly reszvetelSzazalek = computed(() => szazalek(this.elfogadta(), this.tagLista().length));
+  protected readonly gyuruIv = computed(() => `${(this.reszvetelSzazalek() / 100) * KERULET} ${KERULET}`);
 
+  // Költségvetés
   protected readonly befizetesSzazalek = computed(() =>
     this.osszesites.hasValue()
       ? szazalek(this.osszesites.value().teljes_befizetett, this.osszesites.value().teljes_koltseg)
       : 0,
   );
 
-  protected readonly keszTeendok = computed(() =>
-    this.teendok.hasValue() ? this.teendok.value().filter((t) => t.teendo_statusz === 1).length : 0,
+  // Teendők
+  private readonly teendoLista = computed(() => (this.teendok.hasValue() ? this.teendok.value() : []));
+  protected readonly nyitottTeendok = computed(() => this.teendoLista().filter((t) => t.teendo_statusz !== 1));
+  protected readonly keszLista = computed(() => this.teendoLista().filter((t) => t.teendo_statusz === 1));
+  protected readonly keszTeendok = computed(() => this.keszLista().length);
+  protected readonly teendoSzazalek = computed(() => szazalek(this.keszTeendok(), this.teendoLista().length));
+  protected readonly hataridoCimke = hataridoCimke;
+
+  // Szavazás
+  private readonly etelLista = computed(() => (this.etelital.hasValue() ? this.etelital.value() : []));
+  protected readonly vezetoEtel = computed(() => vezetok(this.etelLista()));
+  protected readonly osszesSzavazat = computed(() =>
+    this.etelLista().reduce((ossz, e) => ossz + Number(e.igen_szavazatok), 0),
+  );
+  protected readonly topEtelek = computed(() =>
+    [...this.etelLista()].sort((a, b) => Number(b.igen_szavazatok) - Number(a.igen_szavazatok)).slice(0, 3),
   );
 
-  protected readonly vezetoEtel = computed(() => vezetok(this.etelital.hasValue() ? this.etelital.value() : []));
+  // Playlist
   protected readonly vezetoDal = computed(() => vezetok(this.dalok.hasValue() ? this.dalok.value() : []));
 
   protected readonly esemenyekLatszik = signal(false);
 
   protected readonly monogram = monogram;
-}
+  protected readonly ezres = ezres;
+  protected readonly koltsegSzin = tetelSzin;
 
+  protected szavazatSzazalek(szavazat: number): number {
+    return szazalek(szavazat, this.osszesSzavazat());
+  }
+
+  protected felelos(tagokId: number | null): string | null {
+    return tagNeve(this.tagLista(), tagokId);
+  }
+
+  protected lejart(t: Teendo): boolean {
+    return !!t.teendo_hatarido && new Date(t.teendo_hatarido) < new Date();
+  }
+
+  protected arcSzin(i: number): string {
+    return ARC_SZINEK[i % ARC_SZINEK.length];
+  }
+
+  protected jel(statusz: number | null): string {
+    return statusz === 1 ? '✓' : statusz === 0 ? '✕' : '?';
+  }
+
+  // 2027-01-16 → jan. 16.
+  protected rovidDatum(datum: string): string {
+    const d = new Date(datum);
+    return `${HONAPOK[d.getMonth()]} ${d.getDate()}.`;
+  }
+}

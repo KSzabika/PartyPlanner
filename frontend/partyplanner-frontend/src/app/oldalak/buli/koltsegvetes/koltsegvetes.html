@@ -30,7 +30,9 @@
     <section class="kartya">
       <div class="kartya-fej">
         <h3>Kiadások</h3>
-        <button class="gomb" (click)="urlapNyit()">+ Új kiadás</button>
+        @if (!lezajlott()) {
+          <button class="gomb" (click)="urlapNyit()">+ Új kiadás</button>
+        }
       </div>
 
       <!-- Új kiadás -->
@@ -97,44 +99,31 @@
                 <strong>{{ k.penzugy_megnevezes }}</strong>
                 <div class="halvany">
                   @if (elosztasBe()) {
-                    <span class="cimke cimke-lila">Elosztva {{ fizetok().length }} fő között</span>
+                    <span class="cimke cimke-lila">Közös kasszából</span>
                   } @else if (nev) {
-                    {{ nev }} vállalta · befizetve {{ k.penzugy_befizetett }} Ft
+                    {{ nev }} vállalta · befizetve {{ ezres(k.penzugy_befizetett) }} Ft
                   } @else {
                     <span class="cimke cimke-sarga">Vállalható</span>
                   }
                 </div>
               </div>
-              <strong>{{ k.penzugy_osszeg }} Ft</strong>
+              <strong>{{ ezres(k.penzugy_osszeg) }} Ft</strong>
             </div>
-
-            <!-- Elosztás: mindenki a részével -->
-            @if (elosztasBe()) {
-              <ul class="reszesek">
-                @for (t of fizetok(); track t.tagok_id) {
-                  <li [class.sajat]="t.tagok_id === sajatTag()?.tagok_id">
-                    <span class="monogram kicsi">{{ monogram(t.felhasznalo_nev) }}</span>
-                    <span>{{ t.tagok_id === sajatTag()?.tagok_id ? 'Te' : t.felhasznalo_nev }}</span>
-                    <b>{{ reszOsszeg(k.penzugy_osszeg) }} Ft</b>
-                  </li>
-                }
-              </ul>
-            }
 
             <!-- Műveletek -->
             <div class="kiadas-gombok">
-              @if (!elosztasBe() && k.tagok_id === null && sajatTag()) {
+              @if (!lezajlott() && !elosztasBe() && k.tagok_id === null && sajatTag()) {
                 <button class="gomb gomb-lila kicsi-gomb" [disabled]="folyamatban()" (click)="vallal(k)">
                   Vállalom
                 </button>
               }
-              @if (sajatTetel(k) && hatralek(k) > 0) {
+              @if (!lezajlott() && sajatTetel(k) && hatralek(k) > 0) {
                 <button class="gomb gomb-lila kicsi-gomb" (click)="befizetesNyit(k)">+ Befizetés</button>
               }
               @if (sajatTetel(k) && hatralek(k) === 0) {
                 <span class="cimke cimke-zold">Kifizetve</span>
               }
-              @if (szerkesztheti(k)) {
+              @if (!lezajlott() && szerkesztheti(k)) {
                 <button class="gomb kicsi-gomb" (click)="szerkesztesNyit(k)">Szerkesztés</button>
               }
             </div>
@@ -143,7 +132,7 @@
             @if (befizetettTetel()?.penzugy_id === k.penzugy_id) {
               <form class="urlap belso-urlap" [formRoot]="befizetesForm">
                 <label class="mezo">
-                  <span>Befizetett összeg (Ft) – még {{ hatralek(k) }} Ft van hátra</span>
+                  <span>Befizetett összeg (Ft) – még {{ ezres(hatralek(k)) }} Ft van hátra</span>
                   <input type="number" [formField]="befizetesForm.osszeg" />
                 </label>
                 @if (befizetesForm.osszeg().touched()) {
@@ -207,7 +196,7 @@
       <!-- Összesen -->
       <div class="sor osszesen">
         <span>Összesen</span>
-        <strong>{{ osszesites.value().teljes_koltseg }} Ft</strong>
+        <strong>{{ ezres(osszesites.value().teljes_koltseg) }} Ft</strong>
       </div>
     </section>
 
@@ -215,16 +204,35 @@
       <!-- Befizetések -->
       <section class="kartya">
         <h3>Befizetések</h3>
-        <p class="halvany">
-          {{ osszesites.value().teljes_befizetett }} Ft befizetve a
-          {{ osszesites.value().teljes_koltseg }} Ft-ból ({{ befizetesSzazalek() }}%)
-        </p>
-        <div class="sav">
-          <div class="sav-kitoltes" [style.width.%]="befizetesSzazalek()"></div>
+        <div class="hatalmas">
+          {{ ezres(osszesites.value().teljes_befizetett) }}
+          <span>/ {{ ezres(osszesites.value().teljes_koltseg) }} Ft</span>
         </div>
-        <div class="sor">
-          <span>Hátralék</span>
-          <strong>{{ osszesites.value().hatralek }} Ft</strong>
+
+        <!-- Tételenként: a sáv hossza az összeg, a telt rész a befizetett -->
+        <div class="savok">
+          @for (k of kiadasok.value(); track k.penzugy_id; let i = $index) {
+            <span class="szelet" [style.flex]="k.penzugy_osszeg" [title]="k.penzugy_megnevezes">
+              <i [style.background]="tetelSzin(i)" [style.width.%]="szazalek(k.penzugy_befizetett, k.penzugy_osszeg)"></i>
+            </span>
+          } @empty {
+            <span class="szelet"></span>
+          }
+        </div>
+
+        <div class="tetelek">
+          @for (k of kiadasok.value(); track k.penzugy_id; let i = $index) {
+            <div><i [style.background]="tetelSzin(i)"></i><span class="nev">{{ k.penzugy_megnevezes }}</span><b>{{ ezres(k.penzugy_osszeg) }}</b></div>
+          }
+        </div>
+
+        <div class="osszegzo-lab">
+          Befizetve <b>{{ befizetesSzazalek() }}%</b>
+          @if (osszesites.value().hatralek > 0) {
+            <span class="kiemel">Hátralék: {{ ezres(osszesites.value().hatralek) }} Ft</span>
+          } @else {
+            <span class="kiemel menta">Minden kifizetve ✓</span>
+          }
         </div>
 
         <!-- Egyenlő elosztás -->
@@ -233,40 +241,53 @@
             #kapcsolo
             type="checkbox"
             [checked]="elosztasBe()"
-            [disabled]="!host() || folyamatban()"
+            [disabled]="!host() || lezajlott() || folyamatban()"
             (change)="elosztasValt(kapcsolo.checked)"
           />
           <span class="csuszka"></span>
           <span>Egyenlő elosztás</span>
         </label>
-        @if (!host()) {
+        @if (lezajlott()) {
+          <p class="halvany kicsi-szoveg">A buli lezajlott, már nem módosítható.</p>
+        } @else if (!host()) {
           <p class="halvany kicsi-szoveg">Csak a szervező kapcsolhatja.</p>
         }
 
         @if (elosztasBe()) {
-          <ul class="elosztas">
-            @for (t of fizetok(); track t.tagok_id) {
-              <li [class.sajat]="t.tagok_id === sajatTag()?.tagok_id">
-                <span class="monogram kicsi">{{ monogram(t.felhasznalo_nev) }}</span>
-                <span class="kitolt">{{ t.tagok_id === sajatTag()?.tagok_id ? 'Te' : t.felhasznalo_nev }}</span>
-                <strong>{{ egyFore() }} Ft</strong>
-              </li>
-            }
-          </ul>
+          <div class="elosztas">
+            <div class="elosztas-fej">
+              <span>A teljes összeg {{ fizetok().length }} fő között</span>
+              <b>{{ ezres(egyFore()) }} Ft<small> / fő</small></b>
+            </div>
+            <ul>
+              @for (t of fizetok(); track t.tagok_id; let i = $index) {
+                <li [class.sajat]="t.tagok_id === sajatTag()?.tagok_id">
+                  <span class="monogram kicsi" [style.background]="tetelSzin(i)">{{ monogram(t.felhasznalo_nev) }}</span>
+                  <span class="kitolt">
+                    {{ t.felhasznalo_nev }}
+                    @if (t.tagok_id === sajatTag()?.tagok_id) { <span class="te">te</span> }
+                  </span>
+                  <span class="fizetendo">fizetendő <strong>{{ ezres(egyFore()) }} Ft</strong></span>
+                </li>
+              }
+            </ul>
+          </div>
         }
       </section>
 
       <!-- Befizetési állapot -->
       <section class="kartya">
-        <h3>Befizetési állapot</h3>
-        @for (k of kiadasok.value(); track k.penzugy_id) {
+        <h3>{{ elosztasBe() ? 'Mire megy a közös kassza' : 'Befizetési állapot' }}</h3>
+        @for (k of kiadasok.value(); track k.penzugy_id; let i = $index) {
           <div class="sor">
-            <span>{{ k.penzugy_megnevezes }}</span>
-            <strong>{{ k.penzugy_befizetett }} Ft / {{ k.penzugy_osszeg }} Ft</strong>
+            <span><i class="jelolo" [style.background]="tetelSzin(i)"></i>{{ k.penzugy_megnevezes }}</span>
+            <strong>{{ ezres(k.penzugy_befizetett) }} / {{ ezres(k.penzugy_osszeg) }} Ft</strong>
           </div>
           <div class="sav vekony">
-            <div class="sav-kitoltes" [style.width.%]="szazalek(k.penzugy_befizetett, k.penzugy_osszeg)"></div>
+            <div class="sav-kitoltes" [style.background]="tetelSzin(i)" [style.width.%]="szazalek(k.penzugy_befizetett, k.penzugy_osszeg)"></div>
           </div>
+        } @empty {
+          <p class="halvany">Még nincs rögzített kiadás.</p>
         }
       </section>
     </div>

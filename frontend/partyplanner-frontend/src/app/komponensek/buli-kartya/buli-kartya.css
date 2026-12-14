@@ -1,46 +1,232 @@
-.buli-kartya {
-  display: block;
+/* Mini belépőjegy a látványterv szerint */
+.jegy-kartya {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   color: inherit;
   text-decoration: none;
-  transition: transform 0.15s, box-shadow 0.15s;
+  filter: drop-shadow(0 14px 26px rgba(124, 58, 237, 0.18));
+  transition: transform 0.15s, filter 0.15s;
 }
 
-.buli-kartya:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 28px rgba(76, 29, 149, 0.14);
+.jegy-kartya:hover {
+  transform: translateY(-4px) rotate(-0.4deg);
+  filter: drop-shadow(0 20px 34px rgba(168, 85, 247, 0.32));
 }
 
-.buli-kartya h3 {
-  margin-bottom: 4px;
-  color: var(--lila-sotet);
-}
-
-.buli-kartya p {
-  margin: 0 0 12px;
-}
-
-/* Jegy-csík a kártya tetején */
-.buli-kartya {
+/* Fej: színátmenet, alul kivágott félkörök */
+.jegy-fej {
   position: relative;
   overflow: hidden;
-  padding-top: 28px;
+  padding: 22px 24px 24px;
+  border-radius: 24px 24px 0 0;
+  color: #fff;
+  background:
+    radial-gradient(circle at 92% 8%, rgba(253, 224, 71, 0.45), transparent 30%),
+    linear-gradient(115deg, #5b21b6 0%, #9333ea 45%, #ec4899 100%);
+  -webkit-mask:
+    radial-gradient(circle 14px at 0 100%, transparent 98%, #000) bottom left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% 100%, transparent 98%, #000) bottom right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 14px at 0 100%, transparent 98%, #000) bottom left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% 100%, transparent 98%, #000) bottom right / 51% 100% no-repeat;
 }
 
-.buli-kartya::before {
+.jegy-fej.szin-1 {
+  background:
+    radial-gradient(circle at 92% 8%, rgba(253, 224, 71, 0.4), transparent 30%),
+    linear-gradient(115deg, #134e4a 0%, #0d9488 50%, #5eead4 100%);
+}
+
+.jegy-fej.szin-2 {
+  background:
+    radial-gradient(circle at 92% 8%, rgba(255, 255, 255, 0.35), transparent 30%),
+    linear-gradient(115deg, #9a3412 0%, #ea580c 45%, #facc15 100%);
+}
+
+.nagyszam {
+  position: absolute;
+  right: 14px;
+  bottom: -26px;
+  font-size: 130px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -7px;
+  color: rgba(255, 255, 255, 0.13);
+  pointer-events: none;
+}
+
+.cimke-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cimke-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+}
+
+.jegy-fej h3 {
+  position: relative;
+  margin: 14px 0 16px;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
+}
+
+.adatok {
+  position: relative;
+  display: flex;
+  gap: 24px;
+  font-size: 14px;
+}
+
+.adatok > div {
+  min-width: 0;
+}
+
+.adatok .helyszin {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.adatok span {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* Csonk: szaggatott elválasztó, statisztikák */
+.jegy-csonk {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 16px;
+  padding: 20px 24px 22px;
+  border-radius: 0 0 24px 24px;
+  border: 1px solid var(--keret);
+  border-top: 0;
+  background: var(--felulet);
+  -webkit-mask:
+    radial-gradient(circle 14px at 0 0, transparent 98%, #000) top left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% 0, transparent 98%, #000) top right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 14px at 0 0, transparent 98%, #000) top left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% 0, transparent 98%, #000) top right / 51% 100% no-repeat;
+}
+
+.jegy-csonk::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 8px;
-  background: linear-gradient(90deg, #7c3aed, #ec4899, #fde047);
+  top: 0;
+  left: 22px;
+  right: 22px;
+  border-top: 2px dashed var(--keret);
 }
 
-.buli-kartya h3 {
-  font-size: 22px;
+.stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.felirat {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--halvany);
+}
+
+.stat b {
+  margin: 4px 0 2px;
+  font-size: 30px;
   font-weight: 800;
-  letter-spacing: -0.5px;
-  color: var(--szoveg);
+  line-height: 1;
+  letter-spacing: -1px;
 }
 
-.buli-kartya:hover {
-  box-shadow: 0 16px 36px rgba(168, 85, 247, 0.25);
+.stat b small {
+  font-size: 16px;
+  color: var(--halvany);
+  letter-spacing: 0;
+}
+
+.kicsi {
+  font-size: 12px;
+  color: var(--halvany);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.stat .sav {
+  height: 8px;
+  margin: 8px 0 0;
+}
+
+/* Minden jegy saját színe a csonkon is */
+.jegy-kartya {
+  --jegy-szin: #a855f7;
+}
+
+.jegy-kartya:has(.szin-1) {
+  --jegy-szin: #14b8a6;
+}
+
+.jegy-kartya:has(.szin-2) {
+  --jegy-szin: #f97316;
+}
+
+.jegy-csonk {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--jegy-szin) 16%, transparent), transparent 70%),
+    var(--felulet);
+  border-color: color-mix(in srgb, var(--jegy-szin) 30%, var(--keret));
+}
+
+.jegy-csonk::before {
+  border-top-color: color-mix(in srgb, var(--jegy-szin) 45%, transparent);
+}
+
+.stat .sav-kitoltes {
+  background: linear-gradient(90deg, var(--jegy-szin), var(--rozsa));
+}
+
+/* Lezajlott: a szín marad, pecsét jelzi */
+.lezajlott .jegy-fej::after {
+  content: 'LEZAJLOTT';
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  padding: 4px 10px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  transform: rotate(8deg);
+  opacity: 0.9;
+}
+
+.lezajlott .cimke-pill i {
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: none;
 }

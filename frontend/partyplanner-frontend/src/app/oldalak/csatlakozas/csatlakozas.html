@@ -3,12 +3,13 @@
 <main class="urlap-oldal">
   <!-- Űrlap -->
   <form class="kartya urlap" [formRoot]="kodForm">
+    <span class="kulcs" aria-hidden="true">🔑</span>
     <h1>Csatlakozás kóddal</h1>
     <p class="halvany">Írd be a meghívókódot, amit a szervezőtől kaptál.</p>
 
-    <label class="mezo">
+    <label class="mezo kod-doboz">
       <span>Meghívókód</span>
-      <input autocomplete="off" [formField]="kodForm.kod" />
+      <input class="kod-mezo" autocomplete="off" spellcheck="false" placeholder="••••••••" [formField]="kodForm.kod" />
     </label>
     @if (kodForm.kod().touched()) {
       @for (hiba of kodForm.kod().errors(); track hiba.kind) {

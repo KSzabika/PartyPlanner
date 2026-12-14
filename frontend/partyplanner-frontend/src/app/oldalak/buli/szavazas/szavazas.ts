@@ -7,6 +7,7 @@ import { vegpontok } from '../../../api';
 import { AuthStore } from '../../../auth/auth-store';
 import { SzavazasApi } from '../../../szavazas-api';
 import { szazalek, vezetok } from '../../../segedek';
+import { BuliAllapot } from '../buli-allapot';
 
 type Tipus = 'etel' | 'ital';
 
@@ -26,6 +27,9 @@ interface Terulet {
   styleUrl: './szavazas.css',
 })
 export class Szavazas {
+  // Lezajlott buli: csak olvasható
+  protected readonly lezajlott = inject(BuliAllapot).lezajlott;
+
   private readonly api = inject(SzavazasApi);
   private readonly authStore = inject(AuthStore);
 

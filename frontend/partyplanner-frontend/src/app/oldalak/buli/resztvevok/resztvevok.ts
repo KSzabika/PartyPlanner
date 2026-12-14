@@ -6,6 +6,7 @@ import { vegpontok } from '../../../api';
 import { AuthStore } from '../../../auth/auth-store';
 import { TagokApi } from '../../../tagok-api';
 import { monogram, statuszCimke } from '../../../segedek';
+import { BuliAllapot } from '../buli-allapot';
 
 @Component({
   selector: 'app-resztvevok',
@@ -13,6 +14,9 @@ import { monogram, statuszCimke } from '../../../segedek';
   styleUrl: './resztvevok.css',
 })
 export class Resztvevok {
+  // Lezajlott buli: csak olvasható
+  protected readonly lezajlott = inject(BuliAllapot).lezajlott;
+
   private readonly api = inject(TagokApi);
   private readonly authStore = inject(AuthStore);
 

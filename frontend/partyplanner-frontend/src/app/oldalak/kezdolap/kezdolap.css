@@ -248,3 +248,14 @@
 .doboz:hover {
   transform: translateY(-3px) rotate(-1deg);
 }
+
+/* A színátmenetes szöveg ne vágja le a g, y alját */
+.szoveg h1 {
+  line-height: 1;
+}
+
+.szines-szoveg {
+  display: block;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}

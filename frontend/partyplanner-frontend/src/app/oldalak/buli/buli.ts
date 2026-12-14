@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { DatePipe, formatDate } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -11,6 +11,8 @@ import { AuthStore } from '../../auth/auth-store';
 import { BuliApi } from '../../buli-api';
 import { Fejlec } from '../../komponensek/fejlec/fejlec';
 import { Felugro } from '../../komponensek/felugro/felugro';
+import { BuliAllapot } from './buli-allapot';
+import { DiszQr } from '../../komponensek/disz-qr/disz-qr';
 
 interface Ful {
   utvonal: string;
@@ -24,10 +26,11 @@ interface BuliAdatok {
 }
 
 @Component({
-  imports: [Fejlec, Felugro, RouterLink, RouterLinkActive, RouterOutlet, DatePipe, FormField, FormRoot],
+  imports: [Fejlec, Felugro, DiszQr, RouterLink, RouterLinkActive, RouterOutlet, DatePipe, FormField, FormRoot],
   selector: 'app-buli',
   templateUrl: './buli.html',
   styleUrl: './buli.css',
+  providers: [BuliAllapot],
 })
 export class BuliOldal {
   private readonly api = inject(BuliApi);
@@ -98,6 +101,13 @@ export class BuliOldal {
   });
 
   protected readonly hatralevoHetek = computed(() => Math.max(0, Math.floor(this.hatralevoNapok() / 7)));
+
+  // Lezajlott buli: csak megtekinthető
+  private readonly allapot = inject(BuliAllapot);
+  protected readonly lezajlott = this.allapot.lezajlott.asReadonly();
+  private readonly lezajlottFigyelo = effect(() =>
+    this.allapot.lezajlott.set(this.buli.hasValue() && this.hatralevoNapok() < 0),
+  );
 
   protected readonly szerkesztes = signal(false);
   protected readonly torlesKerdes = signal(false);

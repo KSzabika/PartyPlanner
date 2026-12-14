@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
@@ -14,9 +15,10 @@ interface UjBuliAdatok {
 }
 
 @Component({
-  imports: [FormField, FormRoot, RouterLink, Fejlec],
+  imports: [FormField, FormRoot, RouterLink, Fejlec, DatePipe],
   selector: 'app-uj-buli',
   templateUrl: './uj-buli.html',
+  styleUrl: './uj-buli.css',
 })
 export class UjBuli {
   private readonly api = inject(BuliApi);
@@ -25,6 +27,23 @@ export class UjBuli {
 
   // Frissítéskor megmarad
   protected readonly modell = mentettModell<UjBuliAdatok>('uj-buli-urlap', { nev: '', datum: '', helyszin: '' });
+
+  // Előnézet
+  protected readonly napSzama = computed(() => {
+    const datum = this.modell().datum;
+    return datum ? new Date(datum).getDate() : '';
+  });
+
+  protected readonly hatralevo = computed(() => {
+    const datum = this.modell().datum;
+    if (!datum) return null;
+    const nap = new Date(datum);
+    nap.setHours(0, 0, 0, 0);
+    const ma = new Date();
+    ma.setHours(0, 0, 0, 0);
+    const kulonbseg = Math.round((nap.getTime() - ma.getTime()) / 86_400_000);
+    return Number.isFinite(kulonbseg) ? Math.max(0, kulonbseg) : null;
+  });
 
   // Űrlap
   protected readonly buliForm = form(

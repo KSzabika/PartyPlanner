@@ -6,6 +6,7 @@ import { vegpontok } from '../../../api';
 import { AuthStore } from '../../../auth/auth-store';
 import { SzavazasApi } from '../../../szavazas-api';
 import { szazalek } from '../../../segedek';
+import { BuliAllapot } from '../buli-allapot';
 
 @Component({
   selector: 'app-playlist',
@@ -13,6 +14,9 @@ import { szazalek } from '../../../segedek';
   styleUrl: './playlist.css',
 })
 export class Zenelista {
+  // Lezajlott buli: csak olvasható
+  protected readonly lezajlott = inject(BuliAllapot).lezajlott;
+
   private readonly api = inject(SzavazasApi);
   private readonly authStore = inject(AuthStore);
 

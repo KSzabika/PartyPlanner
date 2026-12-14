@@ -25,7 +25,7 @@
             <defs><path id="matrica-kor" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" /></defs>
             <circle cx="60" cy="60" r="58" fill="#fde047" />
             <g class="forog">
-              <text font-size="12.5" font-weight="800" letter-spacing="3" fill="#1b1530"><textPath href="#matrica-kor">BULI • PARTI • ÜNNEP • BULI • PARTI • ÜNNEP •</textPath></text>
+              <text font-size="12.5" font-weight="800" letter-spacing="3" fill="#1b1530"><textPath href="#matrica-kor" textLength="272" lengthAdjust="spacing">BULI • PARTI • ÜNNEP • BULI • PARTI • ÜNNEP •</textPath></text>
             </g>
             <text x="60" y="68" text-anchor="middle" font-size="26" font-weight="800" fill="#1b1530">{{ hatralevoNapok() === 0 ? 'MA' : hatralevoNapok() }}</text>
             <text x="60" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#1b1530">{{ hatralevoNapok() === 0 ? 'LESZ!' : 'NAP MÚLVA' }}</text>
@@ -48,12 +48,20 @@
         </div>
         @if (host() && attekintesen()) {
           <div class="host-gombok">
-            <button class="gomb" (click)="szerkesztesNyit()">Szerkesztés</button>
+            @if (!lezajlott()) {
+              <button class="gomb" (click)="szerkesztesNyit()">Szerkesztés</button>
+            }
             <button class="gomb torles-gomb" (click)="torlesHiba.set(''); torlesKerdes.set(true)">Törlés</button>
           </div>
         } @else {
-          <p class="kis-cim">Belépőjegy · #PP-{{ buli.value().buli_id }}</p>
-          <div class="vonalkod"></div>
+          <div class="jegy-kod">
+            <app-disz-qr class="qr" [kulcs]="buli.value().meghivo_kod + buli.value().buli_id" />
+            <div>
+              <p class="kis-cim">Belépőjegy</p>
+              <b class="jegy-szam">#PP-{{ buli.value().buli_id }}</b>
+              <p class="kis-cim">{{ lezajlott() ? 'Felhasználva' : 'Érvényes' }}</p>
+            </div>
+          </div>
         }
       </div>
     </section>
@@ -121,6 +129,10 @@
           <button class="gomb" (click)="torlesKerdes.set(false)">Mégse</button>
         </div>
       </app-felugro>
+    }
+
+    @if (lezajlott()) {
+      <p class="archiv-sav">🗂️ Ez a buli már lezajlott, ezért csak megtekinthető – módosítani nem lehet.</p>
     }
 
     <!-- Fül tartalma -->

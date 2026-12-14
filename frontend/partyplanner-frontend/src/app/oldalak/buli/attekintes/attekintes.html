@@ -2,39 +2,83 @@
   <h2>Áttekintés</h2>
 </div>
 
-<div class="racs">
+<div class="bento">
   <!-- Résztvevők -->
-  <a class="kartya osszefoglalo" routerLink="../resztvevok">
-    <h3>👥 Résztvevők</h3>
+  <a class="lap resztvevok" routerLink="../resztvevok">
+    <div class="lap-fej"><span class="pont lila"></span>Résztvevők<span class="link">Mind →</span></div>
     @if (tagok.isLoading()) {
       <p class="uzenet">Betöltés…</p>
     } @else if (tagok.hasValue()) {
-      <div class="monogramok">
-        @for (t of tagok.value().slice(0, 6); track t.tagok_id) {
-          <span class="monogram">{{ monogram(t.felhasznalo_nev) }}</span>
-        }
-        @if (tagok.value().length > 6) {
-          <span class="monogram">+{{ tagok.value().length - 6 }}</span>
+      <div class="hatalmas">{{ elfogadta() }}<span class="per">/{{ tagok.value().length }}</span></div>
+      <p class="kicsi">jön biztosan</p>
+
+      <svg class="gyuru" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="gyuru-szin" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#a78bfa" />
+            <stop offset="1" stop-color="#f472b6" />
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="48" fill="none" stroke="var(--felulet-2)" stroke-width="14" />
+        <circle cx="60" cy="60" r="48" fill="none" stroke="url(#gyuru-szin)" stroke-width="14"
+          stroke-linecap="round" [attr.stroke-dasharray]="gyuruIv()" transform="rotate(-90 60 60)" />
+        <text x="60" y="66" text-anchor="middle" font-size="20" font-weight="800" fill="var(--szoveg)">{{ reszvetelSzazalek() }}%</text>
+      </svg>
+
+      <div class="arcok">
+        @for (t of tagok.value().slice(0, 12); track t.tagok_id; let i = $index) {
+          <span [class.nem]="t.tagok_statusz !== 1" [style.background]="arcSzin(i)" [title]="t.felhasznalo_nev">
+            {{ monogram(t.felhasznalo_nev) }}<em>{{ jel(t.tagok_statusz) }}</em>
+          </span>
         }
       </div>
-      <p class="halvany">{{ elfogadta() }} / {{ tagok.value().length }} fő jelezte, hogy ott lesz</p>
+      @if (tagok.value().length > 12) {
+        <p class="kicsi">+{{ tagok.value().length - 12 }} további</p>
+      }
     } @else {
       <p class="hiba">Nem sikerült betölteni.</p>
     }
   </a>
 
   <!-- Költségvetés -->
-  <a class="kartya osszefoglalo" routerLink="../koltsegvetes">
-    <h3>💰 Költségvetés</h3>
+  <a class="lap koltseg" routerLink="../koltsegvetes">
+    <div class="lap-fej"><span class="pont rozsa"></span>Költségvetés<span class="link">Részletek →</span></div>
     @if (osszesites.hasValue()) {
-      <p class="halvany">
-        {{ osszesites.value().teljes_befizetett }} Ft / {{ osszesites.value().teljes_koltseg }} Ft
-        befizetve
-      </p>
-      <div class="sav">
-        <div class="sav-kitoltes" [style.width.%]="befizetesSzazalek()"></div>
+      <div class="hatalmas">
+        {{ ezres(osszesites.value().teljes_befizetett) }}
+        <span class="per kisebb">/ {{ ezres(osszesites.value().teljes_koltseg) }} Ft</span>
       </div>
-      <p class="halvany">Hátralék: {{ osszesites.value().hatralek }} Ft</p>
+
+      <!-- Kiadások aránya, a befizetett rész telt színnel -->
+      <div class="savok">
+        @for (k of kiadasok.value(); track k.penzugy_id; let i = $index) {
+          <i [style.flex]="k.penzugy_osszeg" [style.background]="koltsegSzin(i)"
+            [style.opacity]="k.penzugy_befizetett >= k.penzugy_osszeg ? 1 : 0.45"
+            [title]="k.penzugy_megnevezes"></i>
+        } @empty {
+          <i class="ures-sav"></i>
+        }
+      </div>
+
+      <div class="tetelek">
+        @for (k of kiadasok.value().slice(0, 4); track k.penzugy_id; let i = $index) {
+          <div><i [style.background]="koltsegSzin(i)"></i><span class="nev">{{ k.penzugy_megnevezes }}</span><b>{{ ezres(k.penzugy_osszeg) }}</b></div>
+        } @empty {
+          <p class="kicsi">Még nincs rögzített kiadás.</p>
+        }
+      </div>
+      @if (kiadasok.value().length > 4) {
+        <p class="kicsi">+{{ kiadasok.value().length - 4 }} további tétel</p>
+      }
+
+      <div class="befizetok">
+        Befizetve <b>{{ befizetesSzazalek() }}%</b>
+        @if (osszesites.value().hatralek > 0) {
+          <span class="kiemel">Hátralék: {{ ezres(osszesites.value().hatralek) }} Ft</span>
+        } @else {
+          <span class="kiemel menta">Minden kifizetve ✓</span>
+        }
+      </div>
     } @else if (osszesites.error()) {
       <p class="hiba">Nem sikerült betölteni.</p>
     } @else {
@@ -42,78 +86,115 @@
     }
   </a>
 
+  <!-- Playlist -->
+  <a class="lap zene" routerLink="../playlist">
+    <div class="lap-fej"><span class="pont rozsa"></span>Playlist</div>
+    <div class="bakelit"></div>
+    @if (dalok.hasValue()) {
+      @let kedvencek = vezetoDal();
+      <div class="dal">
+        @if (kedvencek.length) {
+          <b>{{ kedvencek[0].dal_cim }}</b>
+          <span>
+            {{ kedvencek[0].dal_eloado }}
+            @if (kedvencek.length > 1) { · +{{ kedvencek.length - 1 }} holtversenyben }
+          </span>
+        } @else {
+          <b>{{ dalok.value().length ? 'Buli mix' : 'Még üres a lista' }}</b>
+        }
+        <span class="db">{{ dalok.value().length }} dal a listán</span>
+      </div>
+    } @else {
+      <p class="uzenet">Betöltés…</p>
+    }
+    <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  </a>
+
   <!-- Teendők -->
-  <a class="kartya osszefoglalo" routerLink="../teendok">
-    <h3>📝 Teendők</h3>
+  <a class="lap teendok" routerLink="../teendok">
+    <div class="lap-fej">
+      <span class="pont menta"></span>Teendők
+      @if (teendok.hasValue()) {
+        <span class="link">{{ keszTeendok() }} / {{ teendok.value().length }} kész</span>
+      }
+    </div>
     @if (teendok.hasValue()) {
-      <ul class="pipalista">
-        @for (t of teendok.value().slice(0, 3); track t.teendo_id) {
-          <li [class.kesz]="t.teendo_statusz === 1">
-            {{ t.teendo_statusz === 1 ? '☑' : '☐' }} {{ t.teendo_nev }}
+      <div class="t-halad">
+        <div class="t-sav"><i [style.width.%]="teendoSzazalek()"></i></div>
+        <b>{{ teendoSzazalek() }}%</b>
+      </div>
+      <ul class="t-lista">
+        @for (t of nyitottTeendok().slice(0, 3); track t.teendo_id) {
+          @let h = hataridoCimke(t.teendo_hatarido);
+          <li class="t-elem" [class.felvett]="t.tagok_id">
+            <span class="t-pipa"></span>
+            <div class="t-test">
+              <span class="t-nev">{{ t.teendo_nev }}</span>
+              <span class="t-chipek">
+                @if (h.szoveg) {
+                  <span class="t-chip" [class]="h.osztaly">⏰ {{ h.szoveg }}</span>
+                }
+                @if (felelos(t.tagok_id); as nev) {
+                  <span class="t-chip szemely"><em>{{ monogram(nev) }}</em>{{ nev }}</span>
+                } @else {
+                  <span class="t-chip gazdatlan">Gazdára vár</span>
+                }
+              </span>
+            </div>
           </li>
         } @empty {
-          <li class="uzenet">Nincs még teendő.</li>
+          <li class="t-ures">🎉 Minden teendő kész!</li>
+        }
+        @for (t of keszLista().slice(0, 2); track t.teendo_id) {
+          <li class="t-elem kesz"><span class="t-pipa">✓</span><span class="t-nev">{{ t.teendo_nev }}</span></li>
         }
       </ul>
-      <p class="halvany">{{ keszTeendok() }} / {{ teendok.value().length }} kész</p>
+      @if (nyitottTeendok().length > 3) {
+        <p class="kicsi">+{{ nyitottTeendok().length - 3 }} további nyitott teendő</p>
+      }
     } @else {
       <p class="uzenet">Betöltés…</p>
     }
   </a>
 
   <!-- Szavazás -->
-  <a class="kartya osszefoglalo" routerLink="../szavazas">
-    <h3>🍕 Szavazás</h3>
+  <a class="lap szavazas" routerLink="../szavazas">
+    <div class="lap-fej">
+      <span class="pont sarga"></span>Mi legyen a menü?
+      @if (etelital.hasValue()) {
+        <span class="link">{{ osszesSzavazat() }} szavazat</span>
+      }
+    </div>
     @if (etelital.hasValue()) {
-      <p class="halvany">{{ etelital.value().length }} étel- és italopció</p>
-      @let etelek = vezetoEtel();
-      @if (etelek.length === 1) {
-        <p>Jelenleg vezet: <strong>{{ etelek[0].etel_ital_nev }}</strong> ({{ etelek[0].igen_szavazatok }} szavazat)</p>
-      } @else if (etelek.length > 1) {
-        <p>
-          Holtverseny:
-          @for (e of etelek; track e.etel_ital_lehetoseg_id; let utolso = $last) {
-            <strong>{{ e.etel_ital_nev }}</strong>{{ utolso ? "" : ", " }}
-          }
-          ({{ etelek[0].igen_szavazatok }} szavazat)
-        </p>
+      @for (e of topEtelek(); track e.etel_ital_lehetoseg_id) {
+        @let nyero = vezetoEtel().includes(e);
+        <div class="opcio" [class.nyero]="nyero">
+          <span class="kitolt" [class.tele]="szavazatSzazalek(e.igen_szavazatok) >= 100" [style.width.%]="szavazatSzazalek(e.igen_szavazatok)"></span>
+          <span class="nev">{{ e.etel_ital_nev }}</span>
+          <b>{{ szavazatSzazalek(e.igen_szavazatok) }}%</b>
+        </div>
+      } @empty {
+        <p class="kicsi">Még nincs szavazási opció.</p>
+      }
+      @if (etelital.value().length > 3) {
+        <p class="kicsi">+{{ etelital.value().length - 3 }} további opció</p>
       }
     } @else {
       <p class="uzenet">Betöltés…</p>
     }
   </a>
 
-  <!-- Playlist -->
-  <a class="kartya osszefoglalo" routerLink="../playlist">
-    <h3>🎵 Playlist</h3>
-    @if (dalok.hasValue()) {
-      <p class="halvany">{{ dalok.value().length }} dal a playlisten</p>
-      @let kedvencek = vezetoDal();
-      @if (kedvencek.length === 1) {
-        <p>Kedvenc: <strong>{{ kedvencek[0].dal_cim }}</strong> – {{ kedvencek[0].dal_eloado }} ({{ kedvencek[0].igen_szavazatok }} szavazat)</p>
-      } @else if (kedvencek.length > 1) {
-        <p>
-          Holtverseny:
-          @for (d of kedvencek; track d.dal_id; let utolso = $last) {
-            <strong>{{ d.dal_cim }}</strong>{{ utolso ? "" : ", " }}
-          }
-          ({{ kedvencek[0].igen_szavazatok }} szavazat)
-        </p>
-      }
-    } @else {
-      <p class="uzenet">Betöltés…</p>
-    }
-  </a>
-
-  <!-- Napló -->
-  <button class="kartya osszefoglalo naplo-kartya" (click)="esemenyekLatszik.set(true)">
-    <h3>🕓 Legutóbbi események</h3>
+  <!-- Napló: sárga cetli -->
+  <button class="lap naplo-kartya" (click)="esemenyekLatszik.set(true)">
+    <div class="lap-fej">Legutóbbi események</div>
     @if (naplo.isLoading()) {
       <p class="uzenet">Betöltés…</p>
     } @else if (naplo.error()) {
       <p class="hiba">Nem sikerült betölteni a naplót.</p>
     } @else if (naplo.hasValue()) {
-      <!-- Fix méret -->
+      @if (nincsValasz() > 0) {
+        <h3>Még {{ nincsValasz() }} barátod nem válaszolt.</h3>
+      }
       <ul class="naplo rovid">
         @for (n of naplo.value().slice(0, 3); track n.naplo_id) {
           <ng-container *ngTemplateOutlet="bejegyzes; context: { $implicit: n }" />
@@ -121,10 +202,9 @@
           <li class="uzenet">Még nem történt semmi.</li>
         }
       </ul>
-      @if (naplo.value().length > 3) {
-        <p class="halvany">Mind a {{ naplo.value().length }} esemény megtekintése →</p>
-      }
+      <span class="cetli-gomb">Összes esemény →</span>
     }
+    <span class="pottyok"></span>
   </button>
 </div>
 

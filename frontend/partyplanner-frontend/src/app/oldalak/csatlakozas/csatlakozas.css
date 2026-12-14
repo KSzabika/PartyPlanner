@@ -1,0 +1,40 @@
+/* Meghívó-doboz a látványterv szerint */
+.kulcs {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 14px;
+  border-radius: 18px;
+  background: var(--sarga);
+  font-size: 26px;
+  transform: rotate(-6deg);
+}
+
+.kod-doboz {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px dashed color-mix(in srgb, var(--lila) 50%, transparent);
+  background: var(--felulet-2);
+}
+
+.kod-doboz span {
+  font-size: 12px;
+}
+
+.mezo input.kod-mezo {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--felulet);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.kod-mezo::placeholder {
+  color: var(--halvany);
+  opacity: 0.5;
+}

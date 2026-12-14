@@ -1,0 +1,120 @@
+/* Űrlap + élő belépőjegy előnézet */
+.ket-hasab {
+  align-items: flex-start;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.elonezet {
+  width: 100%;
+  max-width: 460px;
+  padding-top: 8px;
+}
+
+.elonezet-cim {
+  margin: 0 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--halvany);
+}
+
+.mini-jegy {
+  position: relative;
+  overflow: hidden;
+  min-height: 260px;
+  padding: 26px 28px;
+  border-radius: 28px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 92% 10%, rgba(253, 224, 71, 0.45), transparent 28%),
+    linear-gradient(115deg, #5b21b6 0%, #9333ea 45%, #ec4899 100%);
+  filter: drop-shadow(0 24px 40px rgba(124, 58, 237, 0.28));
+  transform: rotate(-1.5deg);
+}
+
+.nagyszam {
+  position: absolute;
+  right: 18px;
+  bottom: -34px;
+  font-size: 180px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -10px;
+  color: rgba(255, 255, 255, 0.1);
+}
+
+.matrica {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  width: 92px;
+  height: 92px;
+}
+
+.matrica .forog {
+  transform-origin: 50% 50%;
+  animation: forog 14s linear infinite;
+}
+
+@keyframes forog {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cimke-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cimke-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.25);
+}
+
+.mini-jegy h2 {
+  position: relative;
+  max-width: calc(100% - 100px);
+  margin: 18px 0 22px;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -2px;
+  overflow-wrap: anywhere;
+}
+
+.adatok {
+  position: relative;
+  display: flex;
+  gap: 28px;
+  font-size: 15px;
+}
+
+.adatok > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.adatok span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.elonezet .halvany {
+  margin: 24px 4px 0;
+}

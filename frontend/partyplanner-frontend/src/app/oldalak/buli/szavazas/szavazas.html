@@ -21,7 +21,9 @@
       <section class="kartya">
         <div class="kartya-fej">
           <h3>{{ t.ikon }} {{ t.cim }}</h3>
-          <button class="gomb" (click)="urlapNyit(t.tipus)">+ Új opció</button>
+          @if (!lezajlott()) {
+            <button class="gomb" (click)="urlapNyit(t.tipus)">+ Új opció</button>
+          }
         </div>
 
         <!-- Új opció -->
@@ -56,7 +58,7 @@
               </span>
               <span class="szavazat">
                 <strong>{{ e.igen_szavazatok }} szavazat</strong>
-                @if (sajatTag()) {
+                @if (sajatTag() && !lezajlott()) {
                   <button
                     class="gomb kicsi-gomb"
                     [class.gomb-lila]="e.sajat_szavazat"
@@ -69,7 +71,7 @@
               </span>
             </div>
             <div class="sav">
-              <div class="sav-kitoltes" [style.width.%]="szazalek(e.igen_szavazatok, t.osszes)"></div>
+              <div class="sav-kitoltes" [class.tele]="szazalek(e.igen_szavazatok, t.osszes) >= 100" [style.width.%]="szazalek(e.igen_szavazatok, t.osszes)"></div>
             </div>
           </div>
         } @empty {

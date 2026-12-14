@@ -15,6 +15,7 @@ interface CsatlakozasAdatok {
   imports: [FormField, FormRoot, RouterLink, Fejlec],
   selector: 'app-csatlakozas',
   templateUrl: './csatlakozas.html',
+  styleUrl: './csatlakozas.css',
 })
 export class Csatlakozas {
   private readonly api = inject(BuliApi);

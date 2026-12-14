@@ -1,6 +1,6 @@
 <app-fejlec />
 
-<main class="urlap-oldal">
+<main class="urlap-oldal ket-hasab">
   <!-- Űrlap -->
   <form class="kartya urlap" [formRoot]="buliForm">
     <h1>Új buli</h1>
@@ -35,4 +35,30 @@
     </button>
     <button type="button" class="gomb teljes" routerLink="/bulik">Mégse</button>
   </form>
+
+  <!-- Élő előnézet: így fog kinézni a belépőjegy -->
+  <aside class="elonezet" aria-label="Belépőjegy előnézet">
+    <p class="elonezet-cim">Előnézet</p>
+    <div class="mini-jegy">
+      <span class="nagyszam" aria-hidden="true">{{ napSzama() }}</span>
+      <svg class="matrica" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><path id="uj-buli-kor" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" /></defs>
+        <circle cx="60" cy="60" r="58" fill="#fde047" />
+        <g class="forog">
+          <text font-size="12.5" font-weight="800" letter-spacing="3" fill="#1b1530">
+            <textPath href="#uj-buli-kor" textLength="272" lengthAdjust="spacing">BULI • PARTI • ÜNNEP • BULI • PARTI • ÜNNEP •</textPath>
+          </text>
+        </g>
+        <text x="60" y="68" text-anchor="middle" font-size="26" font-weight="800" fill="#1b1530">{{ hatralevo() ?? '?' }}</text>
+        <text x="60" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#1b1530">NAP MÚLVA</text>
+      </svg>
+      <span class="cimke-pill"><i></i>Te leszel a házigazda</span>
+      <h2>{{ modell().nev.trim() || 'A buli neve' }}</h2>
+      <div class="adatok">
+        <div><span>Dátum</span>{{ modell().datum ? (modell().datum | date: 'yyyy. MM. dd.') : '–' }}</div>
+        <div><span>Helyszín</span>{{ modell().helyszin.trim() || '–' }}</div>
+      </div>
+    </div>
+    <p class="halvany">Létrehozás után kapsz egy meghívókódot, amit elküldhetsz a barátaidnak.</p>
+  </aside>
 </main>

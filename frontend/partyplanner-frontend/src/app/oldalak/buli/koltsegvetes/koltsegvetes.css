@@ -32,26 +32,6 @@
   margin-top: 12px;
 }
 
-.elosztas {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 10px;
-  border-radius: 10px;
-  background: var(--felulet-2);
-}
-
-.elosztas li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 0;
-}
-
-.elosztas li.sajat {
-  font-weight: bold;
-  color: var(--lila-sotet);
-}
-
 /* Kapcsoló */
 .kapcsolo {
   display: flex;
@@ -188,32 +168,183 @@
   font-size: 18px;
 }
 
-.reszesek {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 10px 0 4px;
-  padding: 0;
-}
 
-.reszesek li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 12px 4px 4px;
-  border-radius: 999px;
+/* Egyenlő elosztás: a teljes összeg, mindenki a nevével és a fizetendővel */
+.elosztas {
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 16px;
   border: 1px solid var(--keret);
   background: var(--felulet-2);
+}
+
+.elosztas-fej {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: linear-gradient(115deg, #5b21b6, #9333ea 55%, #ec4899);
+  color: #fff;
   font-size: 13px;
 }
 
-.reszesek li.sajat {
-  border-color: var(--rozsa);
+.elosztas-fej b {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
 }
 
-.reszesek .monogram.kicsi {
-  width: 24px;
-  height: 24px;
+.elosztas-fej small {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.elosztas ul {
+  list-style: none;
+  margin: 0;
+  padding: 6px 14px;
+}
+
+.elosztas li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--keret);
+}
+
+.elosztas li:last-child {
+  border-bottom: 0;
+}
+
+.elosztas .monogram {
+  color: #1b1530;
+}
+
+.elosztas .te {
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--rozsa);
+  color: #fff;
   font-size: 11px;
+  font-weight: 700;
+}
+
+.fizetendo {
+  font-size: 12px;
+  color: var(--halvany);
+  white-space: nowrap;
+}
+
+.fizetendo strong {
+  margin-left: 4px;
+  font-size: 15px;
+  color: var(--szoveg);
+}
+
+/* Befizetések a látványterv szerint */
+.hatalmas {
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.hatalmas span {
+  font-size: 18px;
+  letter-spacing: -0.3px;
+  color: var(--halvany);
+}
+
+.savok {
+  display: flex;
+  gap: 4px;
+  height: 16px;
+  margin: 18px 0 14px;
+}
+
+.szelet {
+  flex: 1;
+  min-width: 6px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--felulet-2);
+}
+
+.szelet i {
+  display: block;
+  height: 100%;
+  transition: width 0.4s ease;
+}
+
+.tetelek {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 18px;
+  font-size: 14px;
+}
+
+.tetelek div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tetelek .nev {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tetelek i,
+.jelolo {
+  flex: none;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.jelolo {
+  margin-right: 8px;
+}
+
+.tetelek b {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.osszegzo-lab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--keret);
+  font-size: 13px;
+  color: var(--halvany);
+}
+
+.osszegzo-lab b {
+  color: var(--szoveg);
+}
+
+.osszegzo-lab .kiemel {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--rozsa);
+}
+
+.osszegzo-lab .kiemel.menta {
+  color: var(--menta);
+}
+
+.osszesen strong {
+  font-size: 20px;
+  font-weight: 800;
 }

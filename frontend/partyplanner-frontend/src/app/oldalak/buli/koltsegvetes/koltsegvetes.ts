@@ -8,7 +8,8 @@ import { vegpontok } from '../../../api';
 import { AuthStore } from '../../../auth/auth-store';
 import { BuliApi } from '../../../buli-api';
 import { PenzugyekApi } from '../../../penzugyek-api';
-import { monogram, szazalek, tagNeve } from '../../../segedek';
+import { ezres, monogram, szazalek, tagNeve, tetelSzin } from '../../../segedek';
+import { BuliAllapot } from '../buli-allapot';
 
 // Bárki elvállalhatja
 const VALLALHATO = 'vallalhato';
@@ -37,6 +38,9 @@ interface BefizetesAdatok {
   styleUrl: './koltsegvetes.css',
 })
 export class Koltsegvetes {
+  // Lezajlott buli: csak olvasható
+  protected readonly lezajlott = inject(BuliAllapot).lezajlott;
+
   private readonly api = inject(PenzugyekApi);
   private readonly buliApi = inject(BuliApi);
   private readonly authStore = inject(AuthStore);
@@ -88,12 +92,6 @@ export class Koltsegvetes {
     const teljes = this.osszesites.hasValue() ? Number(this.osszesites.value().teljes_koltseg) : 0;
     return fo > 0 ? Math.ceil(teljes / fo) : 0;
   });
-
-  // Egy tétel fejenkénti része elosztáskor
-  protected reszOsszeg(osszeg: number | string): number {
-    const fo = this.fizetok().length;
-    return fo > 0 ? Math.ceil(Number(osszeg) / fo) : 0;
-  }
 
   // Kapcsoló
   protected async elosztasValt(bekapcsolva: boolean): Promise<void> {
@@ -298,6 +296,8 @@ export class Koltsegvetes {
 
   protected readonly monogram = monogram;
   protected readonly szazalek = szazalek;
+  protected readonly ezres = ezres;
+  protected readonly tetelSzin = tetelSzin;
 }
 
 // Select értéke → tagok_id

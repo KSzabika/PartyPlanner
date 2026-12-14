@@ -1,6 +1,6 @@
 <div class="oldal-fej">
   <h2>Résztvevők</h2>
-  @if (host()) {
+  @if (host() && !lezajlott()) {
     <button class="gomb gomb-lila meghivas" (click)="meghivasLatszik.set(!meghivasLatszik())">+ Meghívás</button>
   }
 </div>
@@ -14,7 +14,7 @@
 }
 
 <!-- Saját részvétel -->
-@if (sajatTag(); as sajat) {
+@if (!lezajlott() && sajatTag(); as sajat) {
   <div class="kartya reszvetel">
     <strong>A te részvételed:</strong>
     <div class="valaszok">
@@ -68,7 +68,7 @@
           </div>
           <span class="cimke" [class]="cimke.osztaly">{{ cimke.szoveg }}</span>
           <!-- Host: szervező és eltávolítás -->
-          @if (host() && !letrehozo(t) && t.tagok_id !== sajatTag()?.tagok_id) {
+          @if (!lezajlott() && host() && !letrehozo(t) && t.tagok_id !== sajatTag()?.tagok_id) {
             <div class="tag-gombok">
               @if (t.tagok_szervezo === 1) {
                 <button class="gomb kicsi-gomb" [disabled]="folyamatban()" (click)="szervezo(t, false)">

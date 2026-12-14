@@ -2,7 +2,15 @@
 
 <main class="oldal">
   <div class="oldal-fej">
-    <h1>Bulijaim</h1>
+    <div>
+      <p class="koszonto">
+        Szia, <b>{{ nev() }}</b>
+        @if (kovetkezoNap() !== null) {
+          – {{ kovetkezoNap() === 0 ? 'ma van a buli! 🎉' : 'még ' + kovetkezoNap() + ' nap a következő buliig.' }}
+        }
+      </p>
+      <h1>Bulijaim</h1>
+    </div>
     <div class="gombok">
       <button class="gomb" routerLink="/csatlakozas">Csatlakozás kóddal</button>
       <button class="gomb gomb-lila" routerLink="/uj-buli">+ Új buli</button>
@@ -22,12 +30,12 @@
 
   @if (bulik.hasValue() && !bulik.isLoading()) {
     <!-- Fülek -->
-    <div class="bulik-fulek">
-      <button class="gomb" [class.gomb-lila]="aktivFul() === 'aktualis'" (click)="aktivFul.set('aktualis')">
-        Aktuális ({{ aktualis().length }})
+    <div class="bulik-fulek" role="tablist">
+      <button role="tab" [class.aktiv]="aktivFul() === 'aktualis'" [attr.aria-selected]="aktivFul() === 'aktualis'" (click)="aktivFul.set('aktualis')">
+        Aktuális <span class="szam">{{ aktualis().length }}</span>
       </button>
-      <button class="gomb" [class.gomb-lila]="aktivFul() === 'archivalt'" (click)="aktivFul.set('archivalt')">
-        Archivált ({{ archivalt().length }})
+      <button role="tab" [class.aktiv]="aktivFul() === 'archivalt'" [attr.aria-selected]="aktivFul() === 'archivalt'" (click)="aktivFul.set('archivalt')">
+        Archivált <span class="szam">{{ archivalt().length }}</span>
       </button>
     </div>
 
