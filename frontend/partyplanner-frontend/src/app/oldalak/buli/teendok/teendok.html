@@ -137,47 +137,62 @@
 
         @for (t of o.elemek; track t.teendo_id) {
           @let hatarido = hataridoCimke(t);
-          <article class="teendo" [class.kesz]="t.teendo_statusz === 1">
-            <button
-              class="pipa"
-              [disabled]="folyamatban() || lezajlott()"
-              [attr.aria-label]="t.teendo_statusz === 1 ? 'Visszaállítás nyitottra' : 'Késznek jelölés'"
-              [title]="t.teendo_statusz === 1 ? 'Mégsem kész' : 'Kész!'"
-              (click)="statuszValtas(t)"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-            </button>
+          @if (t.bevasarlas; as b) {
+            <!-- Bevásárlás: a bevásárlólistára visz -->
+            <a class="teendo bevasarlas" [class.kesz]="t.teendo_statusz === 1" routerLink="../bevasarlas">
+              <span class="kosar" aria-hidden="true">🛒</span>
+              <div class="teendo-tartalom">
+                <strong>{{ t.teendo_nev }}</strong>
+                <div class="chipek">
+                  <span class="chip">{{ b.vallalt }}/{{ b.osszes }} tétel elvállalva</span>
+                  <span class="chip">{{ b.megvett }}/{{ b.osszes }} megvéve</span>
+                </div>
+                <span class="listahoz">Megnyitom a bevásárlólistát →</span>
+              </div>
+            </a>
+          } @else {
+            <article class="teendo" [class.kesz]="t.teendo_statusz === 1">
+              <button
+                class="pipa"
+                [disabled]="folyamatban() || lezajlott()"
+                [attr.aria-label]="t.teendo_statusz === 1 ? 'Visszaállítás nyitottra' : 'Késznek jelölés'"
+                [title]="t.teendo_statusz === 1 ? 'Mégsem kész' : 'Kész!'"
+                (click)="statuszValtas(t)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              </button>
 
-            <div class="teendo-tartalom">
-              <strong>{{ t.teendo_nev }}</strong>
+              <div class="teendo-tartalom">
+                <strong>{{ t.teendo_nev }}</strong>
 
-              <div class="chipek">
-                @if (t.teendo_hatarido) {
-                  <span class="chip" [class]="hatarido.osztaly">
-                    ⏰ {{ t.teendo_hatarido | date: 'MM. dd. HH:mm' }}
-                    @if (t.teendo_statusz !== 1) { · {{ hatarido.szoveg }} }
-                  </span>
-                }
-                @let nev = felelos(t.tagok_id);
-                @if (nev) {
-                  <span class="chip szemely"><span class="monogram kicsi">{{ monogram(nev) }}</span>{{ nev }}</span>
-                } @else {
-                  <span class="chip ures-chip">Még senki nem vállalta</span>
+                <div class="chipek">
+                  @if (t.teendo_hatarido) {
+                    <span class="chip" [class]="hatarido.osztaly">
+                      ⏰ {{ t.teendo_hatarido | date: 'MM. dd. HH:mm' }}
+                      @if (t.teendo_statusz !== 1) { · {{ hatarido.szoveg }} }
+                    </span>
+                  }
+                  @let nev = felelos(t.tagok_id);
+                  @if (nev) {
+                    <span class="chip szemely"><span class="monogram kicsi">{{ monogram(nev) }}</span>{{ nev }}</span>
+                  } @else {
+                    <span class="chip ures-chip">Még senki nem vállalta</span>
+                  }
+                </div>
+
+                @if (!lezajlott()) {
+                  <div class="teendo-gombok">
+                    @if (o.kulcs === 'nyitott' && sajatTag()) {
+                      <button class="gomb kicsi-gomb gomb-lila" [disabled]="folyamatban()" (click)="vallal(t)">🙋 Vállalom</button>
+                    }
+                    <button class="torles" [disabled]="folyamatban()" (click)="torles(t)" title="Törlés" aria-label="Teendő törlése">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
+                    </button>
+                  </div>
                 }
               </div>
-
-              @if (!lezajlott()) {
-                <div class="teendo-gombok">
-                  @if (o.kulcs === 'nyitott' && sajatTag()) {
-                    <button class="gomb kicsi-gomb gomb-lila" [disabled]="folyamatban()" (click)="vallal(t)">🙋 Vállalom</button>
-                  }
-                  <button class="torles" [disabled]="folyamatban()" (click)="torles(t)" title="Törlés" aria-label="Teendő törlése">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
-                  </button>
-                </div>
-              }
-            </div>
-          </article>
+            </article>
+          }
         } @empty {
           <p class="ures">{{ o.kulcs === 'kesz' ? 'Még semmi sincs kész.' : 'Nincs ilyen teendő.' }}</p>
         }

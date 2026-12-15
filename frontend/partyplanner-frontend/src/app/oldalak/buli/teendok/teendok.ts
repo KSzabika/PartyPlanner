@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 import { Tag, Teendo } from '../../../modellek';
@@ -25,7 +26,7 @@ const URES: UjTeendoAdatok = { nev: '', datum: '', ido: '', felelos: '' };
 const KERULET = 2 * Math.PI * 48;
 
 @Component({
-  imports: [DatePipe, FormField, FormRoot],
+  imports: [DatePipe, FormField, FormRoot, RouterLink],
   selector: 'app-teendok',
   templateUrl: './teendok.html',
   styleUrl: './teendok.css',
@@ -62,12 +63,12 @@ export class Teendok {
       {
         kulcs: 'nyitott' as Allapot,
         cim: 'Nyitott',
-        elemek: lista.filter((t) => t.teendo_statusz !== 1 && t.tagok_id === null),
+        elemek: lista.filter((t) => t.teendo_statusz !== 1 && !this.vanGazdaja(t)),
       },
       {
         kulcs: 'hozzarendelve' as Allapot,
         cim: 'Hozzárendelve',
-        elemek: lista.filter((t) => t.teendo_statusz !== 1 && t.tagok_id !== null),
+        elemek: lista.filter((t) => t.teendo_statusz !== 1 && this.vanGazdaja(t)),
       },
       {
         kulcs: 'kesz' as Allapot,
@@ -76,6 +77,11 @@ export class Teendok {
       },
     ];
   });
+
+  // A bevásárlásnak akkor van gazdája, ha minden tételét elvállalták
+  private vanGazdaja(t: Teendo): boolean {
+    return t.bevasarlas ? t.bevasarlas.vallalt === t.bevasarlas.osszes : t.tagok_id !== null;
+  }
 
   // ---------- Összegző ----------
 

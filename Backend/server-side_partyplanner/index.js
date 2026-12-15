@@ -13,6 +13,8 @@ const etelitalRoute = require("./routes/etelital");
 const zeneRoute = require("./routes/zene");
 const naploRoute = require("./routes/naplo");
 const playlistRoute = require("./routes/playlist");
+const ajanloRoute = require("./routes/ajanlo");
+const bevasarlasRoute = require("./routes/bevasarlas");
 
 app.use("/api/felhasznalok", felhasznalokRoute);
 app.use("/api/buli", buliRoute);
@@ -23,6 +25,8 @@ app.use("/api/etelital", etelitalRoute);
 app.use("/api/zene", zeneRoute);
 app.use("/api/naplo", naploRoute);
 app.use("/api/playlist", playlistRoute);
+app.use("/api/ajanlo", ajanloRoute);
+app.use("/api/bevasarlas", bevasarlasRoute);
 
 app.use((req, res) => {
   res.status(404).json({ error: "A keresett végpont nem létezik." });

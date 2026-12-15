@@ -134,7 +134,9 @@
                 @if (h.szoveg) {
                   <span class="t-chip" [class]="h.osztaly">⏰ {{ h.szoveg }}</span>
                 }
-                @if (felelos(t.tagok_id); as nev) {
+                @if (t.bevasarlas; as b) {
+                  <span class="t-chip">🛒 {{ b.vallalt }}/{{ b.osszes }} elvállalva</span>
+                } @else if (felelos(t.tagok_id); as nev) {
                   <span class="t-chip szemely"><em>{{ monogram(nev) }}</em>{{ nev }}</span>
                 } @else {
                   <span class="t-chip gazdatlan">Gazdára vár</span>

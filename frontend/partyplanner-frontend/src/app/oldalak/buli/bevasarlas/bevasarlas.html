@@ -1,0 +1,106 @@
+<div class="oldal-fej">
+  <h2>Bevásárlólista</h2>
+</div>
+
+@if (hiba()) {
+  <p class="hiba">{{ hiba() }}</p>
+}
+
+@if (lista.isLoading() && !lista.value().length) {
+  <p class="uzenet">Bevásárlólista betöltése…</p>
+}
+
+@if (lista.error()) {
+  <p class="hiba">Nem sikerült betölteni a bevásárlólistát.</p>
+  <button class="gomb" (click)="lista.reload()">Újrapróbálás</button>
+}
+
+@if (lista.hasValue() && (lista.value().length || !lista.isLoading())) {
+  @if (teruletek().length) {
+    <p class="halvany bevezeto">A mennyiségek az Ételajánlóból jönnek. Vállald el, amit te hozol!</p>
+  } @else {
+    <p class="uzenet">
+      Még nincs mit venni. A lista akkor készül el, ha a házigazda a <a routerLink="../szavazas">Szavazás</a> fülön
+      kiválasztja, mi lesz a bulin, és legalább egy vendég jelezte, hogy jön.
+    </p>
+  }
+
+  <div class="ket-oszlop">
+    @for (terulet of teruletek(); track terulet.cim) {
+      <section class="kartya">
+        <h3>{{ terulet.ikon }} {{ terulet.cim }}</h3>
+
+        @for (t of terulet.tetelek; track t.etel_ital_lehetoseg_id) {
+          <div class="tetel">
+            <div class="tetel-fej">
+              <strong>{{ t.etel_ital_nev }}</strong>
+              @if (t.ajanlott_max) {
+                <b class="mennyiseg">{{ tartomany(t.ajanlott_min, t.ajanlott_max, t.egyseg) }}</b>
+              }
+            </div>
+
+            @if (!t.ajanlott_max) {
+              <span class="cimke cimke-piros">Már nem kell</span>
+            } @else if (t.hianyzik_min > 0) {
+              <span class="cimke cimke-sarga">Még kell: {{ tartomany(t.hianyzik_min, t.hianyzik_max, t.egyseg) }}</span>
+            } @else {
+              <span class="cimke cimke-zold">Megvan mind</span>
+            }
+
+            <!-- Ki mit hoz -->
+            @if (t.vallalasok.length) {
+              <ul class="lista">
+                @for (v of t.vallalasok; track v.bevasarlas_id) {
+                  <li>
+                    <span class="monogram">{{ monogram(v.felhasznalo_nev) }}</span>
+                    <div class="kitolt">
+                      {{ v.felhasznalo_nev }}
+                      <div class="halvany">
+                        {{ szam(v.bevasarlas_mennyiseg) }} {{ t.egyseg }}{{ v.bevasarlas_megvette ? ' · megvette ✓' : '' }}
+                      </div>
+                    </div>
+                    @if (v.tagok_id === sajatTag()?.tagok_id && !lezajlott()) {
+                      <button
+                        class="gomb kicsi-gomb"
+                        [class.gomb-lila]="v.bevasarlas_megvette"
+                        [attr.aria-pressed]="!!v.bevasarlas_megvette"
+                        [disabled]="folyamatban()"
+                        (click)="megvette(v)"
+                      >
+                        Megvettem
+                      </button>
+                      <button class="gomb kicsi-gomb" [disabled]="folyamatban()" (click)="visszavon(v)">Mégsem</button>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+
+            <!-- Vállalás -->
+            @if (nyitottTetel()?.etel_ital_lehetoseg_id === t.etel_ital_lehetoseg_id) {
+              <form class="vallalas" [formRoot]="vallalasForm">
+                <label class="mezo">
+                  <span>Mennyit hozol? ({{ t.egyseg }})</span>
+                  <input type="number" step="any" [formField]="vallalasForm.mennyiseg" />
+                </label>
+                @if (vallalasForm.mennyiseg().touched()) {
+                  @for (h of vallalasForm.mennyiseg().errors(); track h.kind) {
+                    <p class="hibauzenet">{{ h.message }}</p>
+                  }
+                }
+                <div class="urlap-gombok">
+                  <button type="submit" class="gomb gomb-lila kicsi-gomb" [disabled]="vallalasForm().submitting()">
+                    Vállalom
+                  </button>
+                  <button type="button" class="gomb kicsi-gomb" (click)="nyitottTetel.set(null)">Mégse</button>
+                </div>
+              </form>
+            } @else if (!lezajlott() && vallalhato(t)) {
+              <button class="gomb kicsi-gomb hozok" (click)="vallalasNyit(t)">Én hozok belőle</button>
+            }
+          </div>
+        }
+      </section>
+    }
+  </div>
+}

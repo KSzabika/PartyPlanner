@@ -32,6 +32,8 @@ export interface Teendo {
   teendo_hatarido: string | null;
   teendo_statusz: number;
   teendo_nev: string;
+  // Csak a bevásárlás-teendőnél: hol tart a lista
+  bevasarlas?: { osszes: number; vallalt: number; megvett: number };
 }
 
 export interface Kiadas {
@@ -57,6 +59,60 @@ export interface EtelItal {
   etel_ital_nev: string;
   igen_szavazatok: number;
   sajat_szavazat?: number;
+  etel_ital_kivalasztva: number;
+}
+
+export type MaradekValasz = 'semmi' | 'keves' | 'fele' | 'sok';
+
+export interface AjanloTetel {
+  etel_ital_lehetoseg_id: number;
+  etel_ital_nev: string;
+  tipus: 'etel' | 'ital';
+  egyseg: string;
+  fejadag: number;
+  szavazatok: number;
+  kivalasztva: boolean;
+  szamit: boolean;
+  alkohol: boolean;
+  szorzo: number;
+  fore: number;
+  ajanlott_min: number | null;
+  ajanlott_max: number | null;
+  hagyomanyos: number | null;
+  maradek_valasz: MaradekValasz | null;
+}
+
+export interface Ajanlas {
+  letszam: {
+    igen: number;
+    talan: number;
+    nincs_valasz: number;
+    talan_arany: number;
+    becsult: number;
+  };
+  tanult_bulik: number;
+  tetelek: AjanloTetel[];
+}
+
+export interface Vallalas {
+  bevasarlas_id: number;
+  tagok_id: number;
+  bevasarlas_mennyiseg: number;
+  bevasarlas_megvette: number;
+  felhasznalo_nev: string;
+}
+
+export interface BevasarlasTetel {
+  etel_ital_lehetoseg_id: number;
+  etel_ital_nev: string;
+  tipus: 'etel' | 'ital';
+  egyseg: string;
+  ajanlott_min: number;
+  ajanlott_max: number;
+  vallalt: number;
+  hianyzik_min: number;
+  hianyzik_max: number;
+  vallalasok: Vallalas[];
 }
 
 export interface NaploBejegyzes {

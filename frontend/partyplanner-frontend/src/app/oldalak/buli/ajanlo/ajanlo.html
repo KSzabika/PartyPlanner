@@ -1,0 +1,118 @@
+<div class="oldal-fej">
+  <h2>Ételajánló</h2>
+</div>
+
+@if (hiba()) {
+  <p class="hiba">{{ hiba() }}</p>
+}
+
+@if (ajanlas.isLoading() && !ajanlas.hasValue()) {
+  <p class="uzenet">Ajánlás számolása…</p>
+}
+
+@if (ajanlas.error()) {
+  <p class="hiba">Nem sikerült betölteni az ajánlást.</p>
+  <button class="gomb" (click)="ajanlas.reload()">Újrapróbálás</button>
+}
+
+@if (ajanlas.hasValue()) {
+  @let l = ajanlas.value().letszam;
+
+  <!-- Létszám -->
+  <div class="kartya letszam">
+    <div>
+      <span class="halvany">Várható létszám</span>
+      <b class="nagy">{{ szam(l.becsult) }} fő</b>
+    </div>
+    <p class="halvany">
+      {{ l.igen }} biztosan jön, {{ l.talan }} talán (ők {{ l.talan_arany * 100 }}%-kal számítanak).
+      @if (l.nincs_valasz > 0) {
+        {{ l.nincs_valasz }} meghívott még nem válaszolt, ők nincsenek benne.
+      }
+    </p>
+  </div>
+
+  @if (l.becsult === 0) {
+    <p class="uzenet">
+      Még senki nem jelezte, hogy jön. Az ajánláshoz legalább egy visszajelzés kell a
+      <a routerLink="../resztvevok">Résztvevők</a> fülön.
+    </p>
+  } @else {
+    @if (lezajlott() && host()) {
+      <p class="kerdes"><strong>Maradt?</strong> Jelöld be, miből mennyi maradt, így a következő ajánlás pontosabb lesz.</p>
+    }
+
+    <div class="ket-oszlop">
+      @for (terulet of teruletek(); track terulet.cim) {
+        <section class="kartya">
+          <h3>{{ terulet.ikon }} {{ terulet.cim }}</h3>
+
+          @if (terulet.elozetes && !lezajlott()) {
+            <p class="uzenet elozetes">
+              Előzetes számolás: a házigazda még nem választott a
+              <a routerLink="../szavazas">Szavazás</a> fülön.
+            </p>
+          }
+
+          @if (terulet.osztozik) {
+            <p class="halvany egyutt">Ezek együtt elegek {{ szam(l.becsult) }} főre, nem külön-külön.</p>
+          }
+
+          @for (t of terulet.tetelek; track t.etel_ital_lehetoseg_id) {
+            <div class="tetel">
+              <div class="tetel-fej">
+                <strong>{{ t.etel_ital_nev }}</strong>
+                @if (t.alkohol) {
+                  <span class="halvany">nincs ajánlás</span>
+                } @else if (t.ajanlott_max === 0) {
+                  <span class="halvany">nem kell</span>
+                } @else {
+                  <b class="mennyiseg">{{ tartomany(t.ajanlott_min, t.ajanlott_max, t.egyseg) }}</b>
+                }
+              </div>
+
+              <p class="halvany">
+                @if (t.alkohol) {
+                  Alkoholra nem számolunk mennyiséget.
+                } @else if (t.ajanlott_max === 0) {
+                  Erre senki nem szavazott.
+                } @else {
+                  kb. {{ szam(t.fore) }} főre · {{ t.szavazatok }} szavazat · hagyományos számolással {{ szam(t.hagyomanyos) }} {{ t.egyseg }}
+                }
+              </p>
+              @if (!t.alkohol && t.ajanlott_max !== 0 && tanulas(t.szorzo)) {
+                <span class="cimke cimke-lila">{{ tanulas(t.szorzo) }}</span>
+              }
+
+              <!-- Maradt? -->
+              @if (lezajlott() && host() && !t.alkohol) {
+                <div class="valaszok" role="group" [attr.aria-label]="'Mennyi maradt: ' + t.etel_ital_nev">
+                  @for (v of valaszok; track v.ertek) {
+                    <button
+                      class="gomb kicsi-gomb"
+                      [class.gomb-lila]="t.maradek_valasz === v.ertek"
+                      [attr.aria-pressed]="t.maradek_valasz === v.ertek"
+                      [disabled]="folyamatban()"
+                      (click)="maradek(t, v.ertek)"
+                    >
+                      {{ v.szoveg }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          } @empty {
+            <p class="uzenet">
+              Még nincs {{ terulet.cim.toLowerCase() }}-lehetőség. A
+              <a routerLink="../szavazas">Szavazás</a> fülön adhatsz hozzá.
+            </p>
+          }
+        </section>
+      }
+    </div>
+
+    <p class="halvany megjegyzes">
+      Az ajánlás az allergiákat nem ismeri: különleges étrendnél külön gondoskodj a biztonságos ételről.
+    </p>
+  }
+}

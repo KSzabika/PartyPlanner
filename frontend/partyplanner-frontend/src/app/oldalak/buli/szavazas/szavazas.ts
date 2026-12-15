@@ -51,6 +51,8 @@ export class Szavazas {
     return lista.find((t) => t.felhasznalo_id === felhasznalo?.felhasznalo_id);
   });
 
+  protected readonly host = computed(() => this.sajatTag()?.tagok_szervezo === 1);
+
   // Étel / ital szétválogatás
   protected readonly teruletek = computed<Terulet[]>(() => {
     const lista = this.etelital.hasValue() ? this.etelital.value() : [];
@@ -116,6 +118,27 @@ export class Szavazas {
     try {
       await firstValueFrom(
         this.api.etelItalSzavazat(lehetoseg.etel_ital_lehetoseg_id, sajat.tagok_id, lehetoseg.sajat_szavazat ? 0 : 1),
+      );
+      this.etelital.reload();
+    } catch (hiba) {
+      this.hiba.set((hiba as Error).message);
+    }
+    this.folyamatban.set(false);
+  }
+
+  // Házigazda: ez lesz a bulin / mégsem
+  protected async kivalaszt(lehetoseg: EtelItal): Promise<void> {
+    const sajat = this.sajatTag();
+    if (!sajat) return;
+    this.folyamatban.set(true);
+    this.hiba.set('');
+    try {
+      await firstValueFrom(
+        this.api.kivalasztas(
+          lehetoseg.etel_ital_lehetoseg_id,
+          sajat.tagok_id,
+          !lehetoseg.etel_ital_kivalasztva,
+        ),
       );
       this.etelital.reload();
     } catch (hiba) {

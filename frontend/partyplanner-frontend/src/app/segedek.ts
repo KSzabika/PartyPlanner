@@ -86,6 +86,17 @@ export function ezres(szam: number | string): string {
   return String(Math.round(Number(szam))).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
 }
 
+// Mennyiség tartománnyal és tizedesvesszővel: 2, 2.5 → 2–2,5 l
+export function tartomany(min: number | null, max: number | null, egyseg: string): string {
+  const also = tizedes(min);
+  const felso = tizedes(max);
+  return `${also === felso ? also : `${also}–${felso}`} ${egyseg}`;
+}
+
+export function tizedes(szam: number | null): string {
+  return String(szam ?? 0).replace('.', ',');
+}
+
 // Látványterv színei a tételekhez
 const TETEL_SZINEK = ['var(--lila)', 'var(--rozsa)', 'var(--sarga)', 'var(--menta)', 'var(--narancs)'];
 export function tetelSzin(i: number): string {

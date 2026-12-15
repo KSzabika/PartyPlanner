@@ -26,6 +26,16 @@ export class SzavazasApi {
       .pipe(catchError(() => throwError(() => new Error('Nem sikerült menteni a szavazatot.'))));
   }
 
+  // A házigazda választása: ez lesz a bulin
+  kivalasztas(lehetosegId: number, tagokId: number, kivalasztva: boolean): Observable<unknown> {
+    return this.http
+      .put(`${API}/etelital/lehetoseg/${lehetosegId}/kivalasztas`, {
+        tagok_id: tagokId,
+        etel_ital_kivalasztva: kivalasztva ? 1 : 0,
+      })
+      .pipe(catchError(() => throwError(() => new Error('Nem sikerült menteni a választást.'))));
+  }
+
   // ---------- Playlist (Deezer keresés) ----------
 
   // Keresés a Deezer-en (a backend hívja)

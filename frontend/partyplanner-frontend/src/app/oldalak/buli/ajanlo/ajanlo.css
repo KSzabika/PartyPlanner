@@ -1,0 +1,96 @@
+.letszam {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-bottom: 18px;
+}
+
+.letszam p {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+}
+
+.nagy {
+  display: block;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.kerdes {
+  margin: 0 0 18px;
+}
+
+.ket-oszlop {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+/* Mobil / nagy képernyő */
+@media (min-width: 700px) {
+  .ket-oszlop {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.tetel {
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--keret);
+  background: var(--felulet-2);
+}
+
+.tetel p {
+  margin: 4px 0 0;
+}
+
+.tetel .cimke {
+  margin-top: 8px;
+}
+
+.tetel-fej {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.mennyiseg {
+  font-size: 20px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.valaszok {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.kicsi-gomb {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+.uzenet a {
+  color: var(--lila);
+  font-weight: bold;
+}
+
+.megjegyzes {
+  margin: 18px 0 0;
+}
+
+.elozetes {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.egyutt {
+  margin: 0 0 12px;
+}

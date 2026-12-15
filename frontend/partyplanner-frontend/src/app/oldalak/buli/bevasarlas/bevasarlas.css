@@ -1,0 +1,67 @@
+.bevezeto {
+  margin: -8px 0 18px;
+}
+
+.ket-oszlop {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+/* Mobil / nagy képernyő */
+@media (min-width: 700px) {
+  .ket-oszlop {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.tetel {
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--keret);
+  background: var(--felulet-2);
+}
+
+.tetel-fej {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.mennyiseg {
+  font-size: 20px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.lista {
+  margin-top: 8px;
+}
+
+.lista li {
+  flex-wrap: wrap;
+}
+
+.hozok {
+  display: block;
+  margin-top: 12px;
+}
+
+.urlap-gombok {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.kicsi-gomb {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+.uzenet a {
+  color: var(--lila);
+  font-weight: bold;
+}

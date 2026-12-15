@@ -111,3 +111,20 @@
 .opcio .sav-kitoltes.tele {
   box-shadow: none;
 }
+
+/* A házigazda választása */
+.valaszto-szoveg {
+  margin: -8px 0 18px;
+}
+
+.opcio .valaszto {
+  position: relative;
+  z-index: 1;
+  margin: 10px 0 0;
+}
+
+.opcio .valaszto.kivalasztva {
+  background: #dcfce7;
+  border-color: transparent;
+  color: #166534;
+}

@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../db");
 const naploz = require("../naplozas");
+const { bevasarlasTeendo } = require("../bevasarlolista");
 
 
 router.get("/buli/:buliId", async (req, res) => {
@@ -11,7 +12,10 @@ router.get("/buli/:buliId", async (req, res) => {
       "SELECT * FROM teendok WHERE buli_id = ? ORDER BY teendo_hatarido ASC",
       [buliId]
     );
-    res.json(sorok);
+
+    // a bevasarlas is teendo, a lista elejen
+    const bevasarlas = await bevasarlasTeendo(buliId);
+    res.json(bevasarlas ? [bevasarlas, ...sorok] : sorok);
   } catch (hiba) {
     console.error(hiba);
     res.status(500).json({ error: "Szerverhiba a teendok lekerdezesekor." });

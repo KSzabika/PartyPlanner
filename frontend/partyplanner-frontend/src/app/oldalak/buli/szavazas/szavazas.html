@@ -16,6 +16,12 @@
 }
 
 @if (etelital.hasValue()) {
+  @if (host() && !lezajlott()) {
+    <p class="halvany valaszto-szoveg">
+      A szavazatok alapján válaszd ki, mi lesz a bulin. Az Ételajánló és a bevásárlólista ebből számol.
+    </p>
+  }
+
   <div class="ket-oszlop">
     @for (t of teruletek(); track t.cim) {
       <section class="kartya">
@@ -70,6 +76,19 @@
                 }
               </span>
             </div>
+            @if (host() && !lezajlott()) {
+              <button
+                class="gomb kicsi-gomb valaszto"
+                [class.kivalasztva]="e.etel_ital_kivalasztva"
+                [attr.aria-pressed]="!!e.etel_ital_kivalasztva"
+                [disabled]="folyamatban()"
+                (click)="kivalaszt(e)"
+              >
+                {{ e.etel_ital_kivalasztva ? '✔ Ez lesz a bulin' : 'Ezt választom' }}
+              </button>
+            } @else if (e.etel_ital_kivalasztva) {
+              <span class="cimke cimke-zold valaszto">✔ Ez lesz a bulin</span>
+            }
             <div class="sav">
               <div class="sav-kitoltes" [class.tele]="szazalek(e.igen_szavazatok, t.osszes) >= 100" [style.width.%]="szazalek(e.igen_szavazatok, t.osszes)"></div>
             </div>

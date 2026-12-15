@@ -57,6 +57,8 @@ export class BuliOldal {
     { utvonal: 'koltsegvetes', cim: 'Költségvetés' },
     { utvonal: 'teendok', cim: 'Teendők' },
     { utvonal: 'szavazas', cim: 'Szavazás' },
+    { utvonal: 'ajanlo', cim: 'Ételajánló' },
+    { utvonal: 'bevasarlas', cim: 'Bevásárlólista' },
     { utvonal: 'playlist', cim: 'Playlist' },
   ];
 
