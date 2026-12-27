@@ -29,7 +29,21 @@ export class TeendokApi {
   vallal(teendoId: number, tagokId: number): Observable<unknown> {
     return this.http
       .put(`${API}/teendok/${teendoId}/vallalas`, { tagok_id: tagokId })
-      .pipe(catchError(() => throwError(() => new Error('Nem sikerült vállalni a teendőt.'))));
+      .pipe(catchError(() => throwError(() => new Error('Nem sikerült, lehet, hogy közben más már elvállalta.'))));
+  }
+
+  // Mégsem vállalom
+  lemond(teendoId: number): Observable<unknown> {
+    return this.http
+      .delete(`${API}/teendok/${teendoId}/vallalas`)
+      .pipe(catchError(() => throwError(() => new Error('Nem sikerült visszavonni a vállalást.'))));
+  }
+
+  // Kiosztás (csak a szervező; null = újra szabad)
+  kioszt(teendoId: number, tagokId: number | null): Observable<unknown> {
+    return this.http
+      .put(`${API}/teendok/${teendoId}/felelos`, { tagok_id: tagokId })
+      .pipe(catchError(() => throwError(() => new Error('Nem sikerült kiosztani a teendőt.'))));
   }
 
   // Kész / nem kész

@@ -30,6 +30,7 @@
 
   @if (talalatok(); as t) {
     <div class="talalatok">
+      <button class="gomb kicsi-gomb talalat-bezar" (click)="keresesBezar()">✕ Találatok bezárása</button>
       @for (csoport of [{ cim: 'Dalok', elemek: t.dalok }, { cim: 'Albumok', elemek: t.albumok }]; track csoport.cim) {
         @if (csoport.elemek.length) {
           <div class="talalat-cim">{{ csoport.cim }}</div>

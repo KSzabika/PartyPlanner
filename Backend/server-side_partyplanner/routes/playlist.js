@@ -2,9 +2,14 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../db");
 const naploz = require("../naplozas");
+const { urlbol, torzsbol, sorbol, csakTag, csakNyitott } = require("../middleware/jogosultsag");
+const { ellenoriz, szoveg, valasztek } = require("../middleware/ellenorzes");
+const { bulinkent } = require("../middleware/sorban");
 const { kereses } = require("../zenekereso");
 
 const TIPUSOK = ["track", "album"];
+
+const dalBulija = sorbol("playlist_dalok", "dal_id", (req) => req.params.dalId ?? req.body?.dal_id);
 
 function vagas(szoveg, hossz) {
   return szoveg == null ? null : String(szoveg).slice(0, hossz);
@@ -20,15 +25,16 @@ router.get("/kereses", async (req, res) => {
     res.json(await kereses(q.slice(0, 100)));
   } catch (hiba) {
     console.error(hiba);
-    res.status(hiba.status || 500).json({ error: hiba.message || "Szerverhiba a kereseskor." });
+    // sajat hibauzenetunk (status) mehet a felhasznalonak, a technikai (pl. "fetch failed") nem
+    res.status(hiba.status || 502).json({ error: hiba.status ? hiba.message : "Most nem érjük el a Deezert, próbáld újra később." });
   }
 });
 
 // egy buli playlistje, szavazatok szerint rendezve, sajat szavazat jelolessel
-router.get("/buli/:buliId", async (req, res) => {
+router.get("/buli/:buliId", csakTag(urlbol("buliId")), async (req, res) => {
   try {
     const { buliId } = req.params;
-    const tagokId = req.query.tagok_id || 0;
+    const tagokId = req.tag.tagok_id;
     const [sorok] = await pool.query(
       `SELECT d.dal_id, d.buli_id, d.tagok_id, d.forras_id, d.dal_tipus, d.dal_cim, d.dal_eloado,
               d.borito_url, d.dal_url, d.hozzaadva, f.felhasznalo_nev AS hozzaado_nev,
@@ -49,14 +55,15 @@ router.get("/buli/:buliId", async (req, res) => {
 });
 
 // dal/album hozzaadasa a buli playlistjehez (a hozzaado automatikusan ra is szavaz)
-router.post("/", async (req, res) => {
-  try {
-    const { buli_id, tagok_id, forras_id, dal_tipus, dal_cim, dal_eloado, borito_url, dal_url } = req.body;
+const ujDal = ellenoriz(szoveg("dal_cim", 255), valasztek("dal_tipus", TIPUSOK));
 
-    if (!buli_id || !tagok_id || !forras_id || !dal_cim || !TIPUSOK.includes(dal_tipus)) {
-      return res.status(400).json({
-        error: "A buli_id, tagok_id, forras_id, dal_tipus (track/album) es dal_cim mezok kotelezok!"
-      });
+router.post("/", csakTag(torzsbol), csakNyitott, ujDal, bulinkent, async (req, res) => {
+  try {
+    const { buli_id, forras_id, dal_tipus, dal_cim, dal_eloado, borito_url, dal_url } = req.body;
+    const { tagok_id } = req.tag;
+
+    if (!forras_id) {
+      return res.status(400).json({ error: "A forras_id mezo kotelezo!" });
     }
 
     const [tag] = await pool.query(
@@ -65,9 +72,6 @@ router.post("/", async (req, res) => {
        WHERE t.tagok_id = ? AND t.buli_id = ?`,
       [tagok_id, buli_id]
     );
-    if (tag.length === 0) {
-      return res.status(403).json({ error: "Csak a buli tagjai adhatnak hozza zenet." });
-    }
 
     const [mar] = await pool.query(
       "SELECT dal_id FROM playlist_dalok WHERE buli_id = ? AND dal_tipus = ? AND forras_id = ?",
@@ -99,7 +103,7 @@ router.post("/", async (req, res) => {
       tag[0].felhasznalo_id,
       buli_id,
       "playlist",
-      vagas(`${tag[0].felhasznalo_nev} hozzaadta a playlisthez: ${dal_cim}`, 255)
+      vagas(`${tag[0].felhasznalo_nev} hozzáadta a playlisthez: ${dal_cim}`, 255)
     );
 
     res.status(201).json({ dal_id: uj.insertId });
@@ -110,12 +114,10 @@ router.post("/", async (req, res) => {
 });
 
 // szavazat leadasa / visszavonasa (kapcsolo)
-router.post("/szavazat", async (req, res) => {
+router.post("/szavazat", csakTag(dalBulija), csakNyitott, bulinkent, async (req, res) => {
   try {
-    const { dal_id, tagok_id } = req.body;
-    if (!dal_id || !tagok_id) {
-      return res.status(400).json({ error: "A dal_id es tagok_id mezok kotelezok!" });
-    }
+    const { dal_id } = req.body;
+    const { tagok_id } = req.tag;
 
     const [mar] = await pool.query(
       "SELECT szavazat_id FROM playlist_szavazat WHERE dal_id = ? AND tagok_id = ?",
@@ -136,23 +138,12 @@ router.post("/szavazat", async (req, res) => {
 });
 
 // torles: a hozzaado vagy a szervezo
-router.delete("/:dalId", async (req, res) => {
+router.delete("/:dalId", csakTag(dalBulija), csakNyitott, async (req, res) => {
   try {
     const { dalId } = req.params;
-    const tagokId = req.query.tagok_id;
 
-    const [sorok] = await pool.query(
-      `SELECT d.dal_id, d.tagok_id, t.tagok_szervezo
-       FROM playlist_dalok d
-       LEFT JOIN tagok t ON t.tagok_id = ? AND t.buli_id = d.buli_id
-       WHERE d.dal_id = ?`,
-      [tagokId || 0, dalId]
-    );
-    if (sorok.length === 0) {
-      return res.status(404).json({ error: "Nincs ilyen zene a playlisten." });
-    }
-    const dal = sorok[0];
-    if (String(dal.tagok_id) !== String(tagokId) && !dal.tagok_szervezo) {
+    const [sorok] = await pool.query("SELECT tagok_id FROM playlist_dalok WHERE dal_id = ?", [dalId]);
+    if (sorok[0].tagok_id !== req.tag.tagok_id && !req.tag.tagok_szervezo) {
       return res.status(403).json({ error: "Csak a hozzaado vagy a szervezo torolheti." });
     }
 

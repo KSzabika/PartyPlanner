@@ -13,6 +13,10 @@ export interface Buli {
   buli_helyszin: string | null;
   meghivo_kod: string;
   buli_egyenlo_elosztas: number;
+  // A jegy színe; null: a buli sorszáma dönti el
+  buli_szin: string | null;
+  // 1, ha te szervezted, már lezajlott, és még nincs kitöltve a kérdőív
+  kerdoiv_var?: number;
 }
 
 export interface Tag {
@@ -23,6 +27,8 @@ export interface Tag {
   tagok_statusz: number | null;
   felhasznalo_nev: string;
   felhasznalo_email: string;
+  felhasznalo_szin: string | null;
+  felhasznalo_avatar: string | null;
 }
 
 export interface Teendo {
@@ -60,9 +66,13 @@ export interface EtelItal {
   igen_szavazatok: number;
   sajat_szavazat?: number;
   etel_ital_kivalasztva: number;
+  // Kézzel megjelölt fajta (sor, bor, tomeny, koktel), ha a nevéből nem derül ki
+  etel_ital_alkohol: string | null;
+  alkohol: boolean;
+  alkohol_nevbol: boolean;
 }
 
-export type MaradekValasz = 'semmi' | 'keves' | 'fele' | 'sok';
+export type MaradekValasz = 'hiany' | 'semmi' | 'keves' | 'fele' | 'sok';
 
 export interface AjanloTetel {
   etel_ital_lehetoseg_id: number;
@@ -70,6 +80,12 @@ export interface AjanloTetel {
   tipus: 'etel' | 'ital';
   egyseg: string;
   fejadag: number;
+  // Az azonos csoportbeliek osztoznak a vendégeken
+  csoport: string;
+  // Mire vonatkozik a mennyiség: nyersen, szárazon, készen…
+  megjegyzes: string | null;
+  // Benne van-e az alapadagok táblájában
+  ismert: boolean;
   szavazatok: number;
   kivalasztva: boolean;
   szamit: boolean;
@@ -89,9 +105,49 @@ export interface Ajanlas {
     nincs_valasz: number;
     talan_arany: number;
     becsult: number;
+    // Ebből 18 év felettiek: alkoholt csak rájuk számolunk
+    felnott: number;
   };
   tanult_bulik: number;
   tetelek: AjanloTetel[];
+}
+
+export interface KerdoivTetel {
+  etel_ital_lehetoseg_id: number;
+  etel_ital_nev: string;
+  tipus: 'etel' | 'ital';
+  egyseg: string;
+  ajanlott_min: number;
+  ajanlott_max: number;
+  // A buli előtt mutattuk-e már az ajánlást (utólagosat nem vehettek meg)
+  ajanlas_elore: boolean;
+  vett_mennyiseg: number | null;
+  maradek_valasz: MaradekValasz | null;
+  maradt_mennyiseg: number | null;
+  // Ennyi %-kal változik a következő ajánlás
+  valtozas: number | null;
+}
+
+export interface Kerdoiv {
+  kitoltve: boolean;
+  tovabbi_vendegek: number;
+  kutatasi_hozzajarulas: boolean;
+  letszam_becsult: number;
+  letszam_tenyleges: number | null;
+  tagok: { tagok_id: number; felhasznalo_nev: string; tagok_statusz: number | null; ott_volt: boolean }[];
+  tetelek: KerdoivTetel[];
+}
+
+export interface KerdoivBekuldes {
+  ott_voltak: number[];
+  tovabbi_vendegek: number;
+  kutatasi_hozzajarulas: boolean;
+  valaszok: {
+    etel_ital_lehetoseg_id: number;
+    vett_mennyiseg: number;
+    maradek_valasz: MaradekValasz | null;
+    maradt_mennyiseg: number | null;
+  }[];
 }
 
 export interface Vallalas {
@@ -99,7 +155,10 @@ export interface Vallalas {
   tagok_id: number;
   bevasarlas_mennyiseg: number;
   bevasarlas_megvette: number;
+  felhasznalo_id: number;
   felhasznalo_nev: string;
+  felhasznalo_szin: string | null;
+  felhasznalo_avatar: string | null;
 }
 
 export interface BevasarlasTetel {
@@ -107,6 +166,8 @@ export interface BevasarlasTetel {
   etel_ital_nev: string;
   tipus: 'etel' | 'ital';
   egyseg: string;
+  csoport: string;
+  alkohol: boolean;
   ajanlott_min: number;
   ajanlott_max: number;
   vallalt: number;
@@ -120,7 +181,10 @@ export interface NaploBejegyzes {
   muvelet_tipus: string;
   leiras: string;
   datum: string;
+  felhasznalo_id: number | null;
   felhasznalo_nev: string | null;
+  felhasznalo_szin: string | null;
+  felhasznalo_avatar: string | null;
 }
 
 export interface ZeneTalalat {

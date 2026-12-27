@@ -67,7 +67,8 @@
   <p class="hiba">{{ hiba() }}</p>
 }
 
-@if (teendok.isLoading()) {
+<!-- Csak az első betöltésnél: frissítéskor a lista a helyén marad, így nem ugrik el az oldal -->
+@if (teendok.status() === 'loading') {
   <p class="uzenet">Teendők betöltése…</p>
 }
 
@@ -76,7 +77,7 @@
   <button class="gomb" (click)="teendok.reload()">Újrapróbálás</button>
 }
 
-@if (teendok.hasValue() && !teendok.isLoading()) {
+@if (teendok.hasValue() && teendok.status() !== 'loading') {
   <!-- Összegző -->
   <section class="osszegzo">
     <svg class="gyuru" viewBox="0 0 120 120" aria-hidden="true">
@@ -154,9 +155,9 @@
             <article class="teendo" [class.kesz]="t.teendo_statusz === 1">
               <button
                 class="pipa"
-                [disabled]="folyamatban() || lezajlott()"
+                [disabled]="folyamatban() || lezajlott() || !jelolheti(t)"
                 [attr.aria-label]="t.teendo_statusz === 1 ? 'Visszaállítás nyitottra' : 'Késznek jelölés'"
-                [title]="t.teendo_statusz === 1 ? 'Mégsem kész' : 'Kész!'"
+                [title]="!jelolheti(t) ? 'Csak a felelős vagy a szervező jelölheti' : t.teendo_statusz === 1 ? 'Mégsem kész' : 'Kész!'"
                 (click)="statuszValtas(t)"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
@@ -174,7 +175,7 @@
                   }
                   @let nev = felelos(t.tagok_id);
                   @if (nev) {
-                    <span class="chip szemely"><span class="monogram kicsi">{{ monogram(nev) }}</span>{{ nev }}</span>
+                    <span class="chip szemely"><span class="monogram kicsi szines" [style.background]="felelosSzin(t.tagok_id)"><app-profilkep [nev]="nev" [avatar]="felelosKep(t.tagok_id)" /></span>{{ nev }}</span>
                   } @else {
                     <span class="chip ures-chip">Még senki nem vállalta</span>
                   }
@@ -185,9 +186,29 @@
                     @if (o.kulcs === 'nyitott' && sajatTag()) {
                       <button class="gomb kicsi-gomb gomb-lila" [disabled]="folyamatban()" (click)="vallal(t)">🙋 Vállalom</button>
                     }
-                    <button class="torles" [disabled]="folyamatban()" (click)="torles(t)" title="Törlés" aria-label="Teendő törlése">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
-                    </button>
+                    @if (o.kulcs === 'hozzarendelve' && t.tagok_id === sajatTag()?.tagok_id) {
+                      <button class="gomb kicsi-gomb" [disabled]="folyamatban()" (click)="lemond(t)">Mégsem vállalom</button>
+                    }
+                    @if (o.kulcs !== 'kesz' && host()) {
+                      <select
+                        #felelosValaszto
+                        class="kioszt"
+                        [disabled]="folyamatban()"
+                        [attr.aria-label]="'Felelős: ' + t.teendo_nev"
+                        title="Kié legyen a feladat?"
+                        (change)="kioszt(t, felelosValaszto.value)"
+                      >
+                        <option value="" [selected]="t.tagok_id === null">{{ t.tagok_id === null ? 'Kiosztom…' : 'Senkié (szabad)' }}</option>
+                        @for (tag of tagok.value(); track tag.tagok_id) {
+                          <option [value]="tag.tagok_id" [selected]="tag.tagok_id === t.tagok_id">{{ tag.felhasznalo_nev }}</option>
+                        }
+                      </select>
+                    }
+                    @if (host()) {
+                      <button class="torles" [disabled]="folyamatban()" (click)="torles(t)" title="Törlés" aria-label="Teendő törlése">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
+                      </button>
+                    }
                   </div>
                 }
               </div>

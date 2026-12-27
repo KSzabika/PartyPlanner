@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  margin-bottom: 20px;
+}
+
+.felirat {
+  margin: 0 0 8px;
+  color: var(--halvany);
+  font-size: 14px;
+}
+
+.szinek {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.szin {
+  width: 42px;
+  height: 42px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: linear-gradient(115deg, var(--jegy-1), var(--jegy-2) 48%, var(--jegy-3)) border-box;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.szin.aktiv {
+  border-color: var(--szoveg);
+}
+
+.szin:focus-visible {
+  outline: 2px solid var(--lila);
+  outline-offset: 2px;
+}

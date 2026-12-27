@@ -3,13 +3,14 @@ import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
-import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
+import { form, FormField, FormRoot, required, validate, maxLength } from '@angular/forms/signals';
 import { Tag, Teendo } from '../../../modellek';
 import { vegpontok } from '../../../api';
 import { AuthStore } from '../../../auth/auth-store';
 import { TeendokApi } from '../../../teendok-api';
-import { hataridoCimke, idoNormal, monogram, tagNeve } from '../../../segedek';
+import { hataridoCimke, idoNormal, tagKep, tagNeve, tagSzin } from '../../../segedek';
 import { BuliAllapot } from '../buli-allapot';
+import { Profilkep } from '../../../komponensek/profilkep/profilkep';
 
 type Allapot = 'nyitott' | 'hozzarendelve' | 'kesz';
 
@@ -26,7 +27,7 @@ const URES: UjTeendoAdatok = { nev: '', datum: '', ido: '', felelos: '' };
 const KERULET = 2 * Math.PI * 48;
 
 @Component({
-  imports: [DatePipe, FormField, FormRoot, RouterLink],
+  imports: [Profilkep, DatePipe, FormField, FormRoot, RouterLink],
   selector: 'app-teendok',
   templateUrl: './teendok.html',
   styleUrl: './teendok.css',
@@ -55,6 +56,8 @@ export class Teendok {
     const lista = this.tagok.hasValue() ? this.tagok.value() : [];
     return lista.find((t) => t.felhasznalo_id === felhasznalo?.felhasznalo_id);
   });
+
+  protected readonly host = computed(() => this.sajatTag()?.tagok_szervezo === 1);
 
   // Oszlopokra bontás
   protected readonly oszlopok = computed(() => {
@@ -128,6 +131,7 @@ export class Teendok {
     this.modell,
     (path) => {
       required(path.nev, { message: 'A teendő neve kötelező.' });
+      maxLength(path.nev, 255, { message: 'Legfeljebb 255 karakter lehet.' });
       // Időpont formátum
       validate(path.ido, ({ value }) =>
         value().trim() && !idoNormal(value())
@@ -180,6 +184,21 @@ export class Teendok {
     this.muvelet(this.api.vallal(teendo.teendo_id, sajat.tagok_id));
   }
 
+  // Mégsem vállalom
+  protected lemond(teendo: Teendo): void {
+    this.muvelet(this.api.lemond(teendo.teendo_id));
+  }
+
+  // Kiosztás: a szervező bárkinek adhatja
+  protected kioszt(teendo: Teendo, tagokId: string): void {
+    this.muvelet(this.api.kioszt(teendo.teendo_id, tagokId ? Number(tagokId) : null));
+  }
+
+  // Késznek a felelős vagy a szervező jelölheti
+  protected jelolheti(teendo: Teendo): boolean {
+    return this.host() || (teendo.tagok_id !== null && teendo.tagok_id === this.sajatTag()?.tagok_id);
+  }
+
   // Kész / Mégsem kész
   protected statuszValtas(teendo: Teendo): void {
     this.muvelet(this.api.statuszModosit(teendo.teendo_id, teendo.teendo_statusz === 1 ? 0 : 1));
@@ -208,5 +227,12 @@ export class Teendok {
     return tagNeve(this.tagok.hasValue() ? this.tagok.value() : [], tagokId);
   }
 
-  protected readonly monogram = monogram;
+  protected felelosSzin(tagokId: number | null): string {
+    return tagSzin(this.tagok.hasValue() ? this.tagok.value() : [], tagokId);
+  }
+
+  protected felelosKep(tagokId: number | null): string | null {
+    return tagKep(this.tagok.hasValue() ? this.tagok.value() : [], tagokId);
+  }
+
 }

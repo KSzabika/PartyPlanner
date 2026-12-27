@@ -4,7 +4,7 @@ import { httpResource } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { Buli, Osszesites, Tag } from '../../modellek';
 import { vegpontok } from '../../api';
-import { ezres } from '../../segedek';
+import { buliSzin, ezres } from '../../segedek';
 
 @Component({
   imports: [RouterLink, DatePipe],
@@ -39,8 +39,8 @@ export class BuliKartya {
     return Math.round((buliNapja.getTime() - ma.getTime()) / 86_400_000);
   });
 
-  // Látványterv: minden buli saját színt kap
-  protected readonly szinIndex = computed(() => this.buli().buli_id % 3);
+  // Látványterv: a buli választott színe
+  protected readonly szin = computed(() => buliSzin(this.buli()));
 
   protected readonly napSzama = computed(() => new Date(this.buli().buli_datum).getDate());
 

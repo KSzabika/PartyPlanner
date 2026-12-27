@@ -4,4 +4,7 @@ import { Injectable, signal } from '@angular/core';
 @Injectable()
 export class BuliAllapot {
   readonly lezajlott = signal(false);
+
+  // Kitöltésre vár a buli utáni kérdőív (csak a házigazdánál)
+  readonly kerdoivVar = signal(false);
 }

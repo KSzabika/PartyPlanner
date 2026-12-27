@@ -168,6 +168,7 @@
 }
 
 .tabla {
+  overflow-anchor: none; /* kártya áthelyezésekor a böngésző ne igazítson a görgetésen */
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
@@ -344,8 +345,18 @@
   color: var(--halvany);
 }
 
+.kioszt {
+  max-width: 150px;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: var(--felulet);
+}
+
 .teendo-gombok {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   margin-top: 10px;
@@ -405,13 +416,13 @@
 
   .mini-statok {
     grid-column: auto;
-    grid-template-columns: repeat(3, 96px);
+    grid-template-columns: repeat(3, 112px);
   }
 }
 
 @media (min-width: 1000px) {
   .mini-statok {
-    grid-template-columns: repeat(3, 96px) minmax(220px, 280px);
+    grid-template-columns: repeat(3, 112px) minmax(220px, 280px);
   }
 
   .kovetkezo {

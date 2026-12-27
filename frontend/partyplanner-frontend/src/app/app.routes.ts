@@ -7,8 +7,8 @@ import { Resztvevok } from './oldalak/buli/resztvevok/resztvevok';
 import { Teendok } from './oldalak/buli/teendok/teendok';
 import { Koltsegvetes } from './oldalak/buli/koltsegvetes/koltsegvetes';
 import { Szavazas } from './oldalak/buli/szavazas/szavazas';
-import { Ajanlo } from './oldalak/buli/ajanlo/ajanlo';
 import { Bevasarlas } from './oldalak/buli/bevasarlas/bevasarlas';
+import { KerdoivOldal } from './oldalak/buli/kerdoiv/kerdoiv';
 import { Zenelista } from './oldalak/buli/playlist/playlist';
 import { Bejelentkezes } from './oldalak/bejelentkezes/bejelentkezes';
 import { Regisztracio } from './oldalak/regisztracio/regisztracio';
@@ -52,8 +52,10 @@ export const routes: Routes = [
       { path: 'teendok', component: Teendok, title: 'Teendők – PartyPlanner' },
       { path: 'koltsegvetes', component: Koltsegvetes, title: 'Költségvetés – PartyPlanner' },
       { path: 'szavazas', component: Szavazas, title: 'Szavazás – PartyPlanner' },
-      { path: 'ajanlo', component: Ajanlo, title: 'Ételajánló – PartyPlanner' },
+      // Az Ételajánló beolvadt a bevásárlólistába
+      { path: 'ajanlo', redirectTo: 'bevasarlas' },
       { path: 'bevasarlas', component: Bevasarlas, title: 'Bevásárlólista – PartyPlanner' },
+      { path: 'kerdoiv', component: KerdoivOldal, title: 'Kérdőív – PartyPlanner' },
       { path: 'playlist', component: Zenelista, title: 'Playlist – PartyPlanner' },
     ],
   },

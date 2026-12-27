@@ -1,0 +1,86 @@
+.elonezet {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 16px;
+}
+
+.elonezet strong {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.kep {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  color: #1b1530;
+  font-size: 32px;
+  font-weight: 800;
+  transform: rotate(-4deg);
+}
+
+.felirat {
+  margin: 18px 0 8px;
+  color: var(--halvany);
+  font-size: 14px;
+}
+
+.szinek {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.szin {
+  width: 42px;
+  height: 42px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  color: #1b1530;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.szin.avatar,
+.szin.monogramos {
+  background: var(--felulet-2);
+  color: var(--szoveg);
+  padding: 0;
+}
+
+.szin.avatar {
+  width: 54px;
+  height: 54px;
+}
+
+.forras {
+  margin: 8px 0 0;
+  color: var(--halvany);
+  font-size: 12px;
+}
+
+.szin.monogramos {
+  width: 54px;
+  height: 54px;
+  font-size: 16px;
+}
+
+.szin.aktiv {
+  border-color: var(--szoveg);
+}
+
+.szin:focus-visible {
+  outline: 2px solid var(--lila);
+  outline-offset: 2px;
+}
+
+.gombok {
+  display: flex;
+  gap: 8px;
+  margin-top: 22px;
+}

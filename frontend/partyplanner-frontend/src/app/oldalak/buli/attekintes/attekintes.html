@@ -9,26 +9,30 @@
     @if (tagok.isLoading()) {
       <p class="uzenet">Betöltés…</p>
     } @else if (tagok.hasValue()) {
-      <div class="hatalmas">{{ elfogadta() }}<span class="per">/{{ tagok.value().length }}</span></div>
-      <p class="kicsi">jön biztosan</p>
+      <div class="letszam-sor">
+        <div>
+          <div class="hatalmas">{{ elfogadta() }}<span class="per">/{{ tagok.value().length }}</span></div>
+          <p class="kicsi">jön biztosan</p>
+        </div>
 
-      <svg class="gyuru" viewBox="0 0 120 120" aria-hidden="true">
-        <defs>
-          <linearGradient id="gyuru-szin" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#a78bfa" />
-            <stop offset="1" stop-color="#f472b6" />
-          </linearGradient>
-        </defs>
-        <circle cx="60" cy="60" r="48" fill="none" stroke="var(--felulet-2)" stroke-width="14" />
-        <circle cx="60" cy="60" r="48" fill="none" stroke="url(#gyuru-szin)" stroke-width="14"
-          stroke-linecap="round" [attr.stroke-dasharray]="gyuruIv()" transform="rotate(-90 60 60)" />
-        <text x="60" y="66" text-anchor="middle" font-size="20" font-weight="800" fill="var(--szoveg)">{{ reszvetelSzazalek() }}%</text>
-      </svg>
+        <svg class="gyuru" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="gyuru-szin" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#a78bfa" />
+              <stop offset="1" stop-color="#f472b6" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="var(--felulet-2)" stroke-width="14" />
+          <circle cx="60" cy="60" r="48" fill="none" stroke="url(#gyuru-szin)" stroke-width="14"
+            stroke-linecap="round" [attr.stroke-dasharray]="gyuruIv()" transform="rotate(-90 60 60)" />
+          <text x="60" y="66" text-anchor="middle" font-size="20" font-weight="800" fill="var(--szoveg)">{{ reszvetelSzazalek() }}%</text>
+        </svg>
+      </div>
 
       <div class="arcok">
-        @for (t of tagok.value().slice(0, 12); track t.tagok_id; let i = $index) {
-          <span [class.nem]="t.tagok_statusz !== 1" [style.background]="arcSzin(i)" [title]="t.felhasznalo_nev">
-            {{ monogram(t.felhasznalo_nev) }}<em>{{ jel(t.tagok_statusz) }}</em>
+        @for (t of tagok.value().slice(0, 12); track t.tagok_id) {
+          <span [class.nem]="t.tagok_statusz !== 1" [style.background]="avatarSzin(t.felhasznalo_id, t.felhasznalo_szin)" [title]="t.felhasznalo_nev">
+            <app-profilkep [nev]="t.felhasznalo_nev" [avatar]="t.felhasznalo_avatar" /><em>{{ jel(t.tagok_statusz) }}</em>
           </span>
         }
       </div>
@@ -137,7 +141,7 @@
                 @if (t.bevasarlas; as b) {
                   <span class="t-chip">🛒 {{ b.vallalt }}/{{ b.osszes }} elvállalva</span>
                 } @else if (felelos(t.tagok_id); as nev) {
-                  <span class="t-chip szemely"><em>{{ monogram(nev) }}</em>{{ nev }}</span>
+                  <span class="t-chip szemely"><em [style.background]="felelosSzin(t.tagok_id)"><app-profilkep [nev]="nev" [avatar]="felelosKep(t.tagok_id)" /></em>{{ nev }}</span>
                 } @else {
                   <span class="t-chip gazdatlan">Gazdára vár</span>
                 }
@@ -226,7 +230,7 @@
 <!-- Egy bejegyzés -->
 <ng-template #bejegyzes let-n>
   <li>
-    <span class="monogram kicsi">{{ monogram(n.felhasznalo_nev) }}</span>
+    <span class="monogram kicsi szines" [style.background]="avatarSzin(n.felhasznalo_id, n.felhasznalo_szin)"><app-profilkep [nev]="n.felhasznalo_nev" [avatar]="n.felhasznalo_avatar" /></span>
     <div>
       <strong>{{ n.felhasznalo_nev ?? "Ismeretlen" }}</strong>
       <span class="halvany"> · {{ n.datum | date: "MM. dd. HH:mm" }}</span>

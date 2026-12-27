@@ -96,26 +96,97 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: none;
+  color: var(--szoveg);
+  font-size: 16px;
   font-weight: bold;
+  cursor: pointer;
+}
+
+.felhasznalo:hover {
+  border-color: var(--lila);
+  background: var(--felulet-2);
 }
 
 a.gomb {
   text-decoration: none;
 }
 
-/* Mobil / nagy képernyő */
-@media (max-width: 600px) {
-  .fejlec {
-    flex-wrap: wrap;
-    padding: 12px 14px;
-  }
+/* Egy sorban maradjon, ne törjön a kód és a név */
+.meghivo,
+.felhasznalo {
+  white-space: nowrap;
+}
 
-  .jobb {
-    flex-wrap: wrap;
-    justify-content: flex-end;
+.kilep-ikon {
+  display: none;
+}
+
+/* Tablet: a feliratok nélkül is érthető */
+@media (max-width: 900px) {
+  .fejlec {
+    padding: 14px 20px;
   }
 
   .felirat {
     display: none;
+  }
+}
+
+/* Telefon: felül a logó és a gombok, alatta a meghívókód. Nem ragad fent, mert sok helyet foglalna. */
+@media (max-width: 600px) {
+  .fejlec {
+    position: static;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+
+  .logo {
+    font-size: 18px;
+  }
+
+  .jobb {
+    display: contents;
+  }
+
+  .tema-gomb {
+    margin-left: auto;
+  }
+
+  .felhasznalo {
+    padding: 2px;
+  }
+
+  .meghivo {
+    order: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 6px 12px;
+  }
+
+  .masol {
+    margin-left: auto;
+    padding: 6px 12px;
+  }
+
+  .kilep {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+
+  .kilep-szoveg {
+    display: none;
+  }
+
+  .kilep-ikon {
+    display: block;
   }
 }

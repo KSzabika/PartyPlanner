@@ -12,6 +12,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   padding: 18px 40px;
   background: color-mix(in srgb, var(--hatter) 72%, transparent);
   backdrop-filter: blur(14px);
@@ -198,7 +199,21 @@
 
 @media (max-width: 500px) {
   .fejlec {
-    padding: 15px;
+    padding: 12px 15px;
+  }
+
+  .fejlec .logo {
+    font-size: 18px;
+    gap: 8px;
+  }
+
+  .fejlec .logo-ikon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .fejlec .gomb {
+    padding: 10px 18px;
   }
 
   .tartalom {
@@ -219,6 +234,7 @@
 
   .gombok .gomb {
     flex: 1;
+    padding-inline: 10px;
   }
 
   .lista {

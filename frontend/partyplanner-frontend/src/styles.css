@@ -162,6 +162,7 @@ input, select, textarea {
 }
 
 .sor strong {
+  white-space: nowrap;
   color: var(--szoveg);
 }
 
@@ -410,4 +411,51 @@ textarea:focus {
 .urlap-oldal .gomb-lila {
   width: 100%;
   padding: 13px;
+}
+
+/* Választott színű monogramon sötét betű */
+.monogram.szines {
+  color: #1b1530;
+}
+
+/* A buli jegyének színei (BULI_SZINEK): kártya, belépőjegy, színválasztó */
+.jegyszin-lila {
+  --jegy-1: #5b21b6;
+  --jegy-2: #9333ea;
+  --jegy-3: #ec4899;
+}
+.jegyszin-rozsaszin {
+  --jegy-1: #9d174d;
+  --jegy-2: #db2777;
+  --jegy-3: #fb7185;
+}
+.jegyszin-piros {
+  --jegy-1: #7f1d1d;
+  --jegy-2: #dc2626;
+  --jegy-3: #fb923c;
+}
+.jegyszin-narancs {
+  --jegy-1: #9a3412;
+  --jegy-2: #ea580c;
+  --jegy-3: #facc15;
+}
+.jegyszin-zold {
+  --jegy-1: #14532d;
+  --jegy-2: #16a34a;
+  --jegy-3: #a3e635;
+}
+.jegyszin-turkiz {
+  --jegy-1: #134e4a;
+  --jegy-2: #0d9488;
+  --jegy-3: #5eead4;
+}
+.jegyszin-kek {
+  --jegy-1: #1e3a8a;
+  --jegy-2: #2563eb;
+  --jegy-3: #22d3ee;
+}
+.jegyszin-ejfel {
+  --jegy-1: #0f172a;
+  --jegy-2: #312e81;
+  --jegy-3: #7c3aed;
 }

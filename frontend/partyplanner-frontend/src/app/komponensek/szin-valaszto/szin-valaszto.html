@@ -1,0 +1,16 @@
+<p class="felirat">A buli színe</p>
+<div class="szinek" role="group" aria-label="A buli színe">
+  @for (s of szinek; track s.kod) {
+    <button
+      type="button"
+      [class]="'szin jegyszin-' + s.kod"
+      [class.aktiv]="szin() === s.kod"
+      [attr.aria-pressed]="szin() === s.kod"
+      [attr.aria-label]="s.nev"
+      [title]="s.nev"
+      (click)="szin.set(s.kod)"
+    >
+      {{ szin() === s.kod ? '✓' : '' }}
+    </button>
+  }
+</div>

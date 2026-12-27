@@ -23,13 +23,21 @@
     <!-- Felhasználó -->
     @let f = authStore.felhasznalo();
     @if (f) {
-      <span class="felhasznalo">
-        <span class="monogram">{{ monogram(f.felhasznalo_nev) }}</span>
+      <button class="felhasznalo" title="Profilom" aria-label="Profilom megnyitása" (click)="profilLatszik.set(true)">
+        <span class="monogram" [style.background]="avatarSzin(f.felhasznalo_id, f.felhasznalo_szin)"><app-profilkep [nev]="f.felhasznalo_nev" [avatar]="f.felhasznalo_avatar" /></span>
         <span class="felirat">{{ f.felhasznalo_nev }}</span>
-      </span>
-      <button class="gomb" (click)="kilep()">Kijelentkezés</button>
+      </button>
+      <button class="gomb kilep" aria-label="Kijelentkezés" title="Kijelentkezés" (click)="kilep()">
+        <span class="kilep-szoveg">Kijelentkezés</span>
+        <svg class="kilep-ikon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
     } @else {
       <a class="gomb" routerLink="/bejelentkezes">Belépés</a>
     }
   </div>
 </header>
+
+<!-- A fejlécen kívül, hogy a teljes képernyő közepén nyíljon -->
+@if (profilLatszik()) {
+  <app-profil (bezar)="profilLatszik.set(false)" />
+}

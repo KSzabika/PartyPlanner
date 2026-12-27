@@ -1,13 +1,20 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../db");
+const { urlbol, torzsbol, csakTag, csakNyitott, sorbol } = require("../middleware/jogosultsag");
+const { ellenoriz, szoveg, igenNem } = require("../middleware/ellenorzes");
+const { bulinkent } = require("../middleware/sorban");
+
+// a szavazatnal vagy a lehetoseg, vagy a buli azonositoja jon
+const lehetosegBulija = sorbol("zene_lehetosegek", "zene_lehetoseg_id", (req) => req.body?.zene_lehetoseg_id);
+const szavazatBulija = (req) => (req.body?.zene_lehetoseg_id ? lehetosegBulija(req) : torzsbol(req));
 
 //egy buli zenei mufajai: a fix mufajok + a buli sajat mufajai, a szavazatok osszesitesevel
-router.get("/buli/:buliId", async (req, res) => {
+router.get("/buli/:buliId", csakTag(urlbol("buliId")), async (req, res) => {
   try {
     const { buliId } = req.params;
     // sajat szavazat jelolese
-    const tagokId = req.query.tagok_id || 0;
+    const tagokId = req.tag.tagok_id;
     const [sorok] = await pool.query(
       `SELECT z.zene_id, z.zene_mufaj_neve, zl.zene_lehetoseg_id,
               (z.buli_id IS NOT NULL) AS sajat_mufaj,
@@ -29,7 +36,7 @@ router.get("/buli/:buliId", async (req, res) => {
 });
 
 // uj mufaj, csak ehhez a bulihoz
-router.post("/mufaj", async (req, res) => {
+router.post("/mufaj", csakTag(torzsbol), csakNyitott, ellenoriz(szoveg("zene_mufaj_neve", 100)), bulinkent, async (req, res) => {
   try {
     const { buli_id, zene_mufaj_neve } = req.body;
 
@@ -69,14 +76,15 @@ router.post("/mufaj", async (req, res) => {
 });
 
 // szavazas leadasa / visszavonasa
-router.post("/szavazat", async (req, res) => {
+router.post("/szavazat", csakTag(szavazatBulija), csakNyitott, ellenoriz(igenNem("zene_szavazat")), bulinkent, async (req, res) => {
   try {
-    const { zene_id, buli_id, tagok_id, zene_szavazat } = req.body;
+    const { zene_id, buli_id, zene_szavazat } = req.body;
+    const { tagok_id } = req.tag;
     let { zene_lehetoseg_id } = req.body;
 
-    if ((!zene_lehetoseg_id && (!zene_id || !buli_id)) || !tagok_id || zene_szavazat === undefined) {
+    if ((!zene_lehetoseg_id && (!zene_id || !buli_id)) || zene_szavazat === undefined) {
       return res.status(400).json({
-        error: "A zene_lehetoseg_id (vagy zene_id es buli_id), tagok_id es zene_szavazat mezok kotelezok!"
+        error: "A zene_lehetoseg_id (vagy zene_id es buli_id) es zene_szavazat mezok kotelezok!"
       });
     }
 

@@ -28,8 +28,8 @@
   color: #fff;
   background:
     radial-gradient(circle at 92% 10%, rgba(253, 224, 71, 0.45), transparent 28%),
-    linear-gradient(115deg, #5b21b6 0%, #9333ea 45%, #ec4899 100%);
-  filter: drop-shadow(0 24px 40px rgba(124, 58, 237, 0.28));
+    linear-gradient(115deg, var(--jegy-1) 0%, var(--jegy-2) 47%, var(--jegy-3) 100%);
+  filter: drop-shadow(0 24px 40px color-mix(in srgb, var(--jegy-2) 28%, transparent));
   transform: rotate(-1.5deg);
 }
 

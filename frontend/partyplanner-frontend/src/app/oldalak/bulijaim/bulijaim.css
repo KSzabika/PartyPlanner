@@ -105,3 +105,64 @@
 .ures h3::before {
   display: none;
 }
+
+/* Kérdőív-felhívás */
+.kerdoiv-hiv {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: linear-gradient(115deg, #fde047, #fb923c);
+  color: #1b1530;
+  text-decoration: none;
+  box-shadow: 0 12px 28px rgba(251, 146, 60, 0.3);
+}
+
+.kerdoiv-hiv .ikon {
+  font-size: 32px;
+}
+
+.kerdoiv-hiv .szoveg {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.kerdoiv-hiv .szoveg b {
+  display: block;
+  font-size: 18px;
+}
+
+.kerdoiv-hiv .nyil {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #1b1530;
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.kerdoiv-hiv:hover .nyil {
+  background: #5b21b6;
+}
+
+/* Mobil / nagy képernyő */
+@media (max-width: 600px) {
+  .kerdoiv-hiv {
+    flex-wrap: wrap;
+  }
+
+  .kerdoiv-hiv .nyil {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+.jelzes {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f43f5e;
+}

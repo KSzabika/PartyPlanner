@@ -24,7 +24,7 @@
 .jegy {
   display: grid;
   grid-template-columns: 1fr 280px;
-  filter: drop-shadow(0 24px 40px rgba(124, 58, 237, 0.28));
+  filter: drop-shadow(0 24px 40px color-mix(in srgb, var(--jegy-2) 28%, transparent));
   margin-bottom: 24px;
 }
 
@@ -36,7 +36,7 @@
   color: #fff;
   background:
     radial-gradient(circle at 92% 10%, rgba(253, 224, 71, 0.45), transparent 28%),
-    linear-gradient(115deg, #5b21b6 0%, #9333ea 45%, #ec4899 100%);
+    linear-gradient(115deg, var(--jegy-1) 0%, var(--jegy-2) 47%, var(--jegy-3) 100%);
   -webkit-mask:
     radial-gradient(circle 16px at 100% 0, transparent 98%, #000) top right / 100% 51% no-repeat,
     radial-gradient(circle 16px at 100% 100%, transparent 98%, #000) bottom right / 100% 51% no-repeat;
@@ -327,6 +327,10 @@ a.gomb {
   font-weight: 600;
 }
 
+.archiv-sav a {
+  color: var(--lila);
+}
+
 /* Görgetéskor a fülsor a fejléc alatt marad */
 .fulek {
   position: sticky;
@@ -335,4 +339,82 @@ a.gomb {
   backdrop-filter: blur(14px);
   background: color-mix(in srgb, var(--felulet) 85%, transparent);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* Telefonon a fejléc elgördül, ezért a fülek kerülnek legfelülre */
+@media (max-width: 600px) {
+  .fulek {
+    top: 8px;
+  }
+
+  .jegy-fo {
+    padding: 26px 24px;
+  }
+}
+
+/* Kérdőív-felhívás */
+.kerdoiv-hiv {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: linear-gradient(115deg, #fde047, #fb923c);
+  color: #1b1530;
+  text-decoration: none;
+  box-shadow: 0 12px 28px rgba(251, 146, 60, 0.3);
+}
+
+.kerdoiv-hiv .ikon {
+  font-size: 32px;
+}
+
+.kerdoiv-hiv .szoveg {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.kerdoiv-hiv .szoveg b {
+  display: block;
+  font-size: 18px;
+}
+
+.kerdoiv-hiv .nyil {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #1b1530;
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.kerdoiv-hiv:hover .nyil {
+  background: #5b21b6;
+}
+
+/* Mobil / nagy képernyő */
+@media (max-width: 600px) {
+  .kerdoiv-hiv {
+    flex-wrap: wrap;
+  }
+
+  .kerdoiv-hiv .nyil {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+.jelzes {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f43f5e;
+}
+
+.fulek a .jelzes {
+  display: inline-block;
+  margin-left: 4px;
+  vertical-align: middle;
 }

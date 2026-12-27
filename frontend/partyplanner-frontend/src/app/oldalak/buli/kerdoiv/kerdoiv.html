@@ -1,0 +1,185 @@
+<div class="oldal-fej">
+  <h2>Buli utáni kérdőív</h2>
+</div>
+
+@if (kerdoiv.isLoading() && !kerdoiv.hasValue()) {
+  <p class="uzenet">Kérdőív betöltése…</p>
+}
+
+@if (kerdoiv.error()) {
+  <p class="hiba">{{ hibaSzoveg() }}</p>
+}
+
+@if (kerdoiv.hasValue()) {
+  @let k = kerdoiv.value();
+
+  @if (k.kitoltve && !szerkesztes()) {
+    <!-- Eredmény -->
+    <section class="kartya blokk">
+      <h3>Köszönjük, ebből tanul a bevásárlólista!</h3>
+      <p class="halvany">
+        {{ k.letszam_tenyleges }} vendég volt, {{ szam(k.letszam_becsult) }} főre számítottunk.
+      </p>
+
+      @for (t of k.tetelek; track t.etel_ital_lehetoseg_id) {
+        <div class="tetel">
+          <strong>{{ t.etel_ital_nev }}</strong>
+          @if (t.maradek_valasz) {
+            <p class="halvany">
+              Vettetek: {{ szam(t.vett_mennyiseg) }} {{ t.egyseg }} · {{ valaszSzoveg(t) }}
+              @if (t.maradt_mennyiseg !== null) {
+                (lemérve {{ szam(t.maradt_mennyiseg) }} {{ t.egyseg }})
+              }
+              · javasolt volt: {{ tartomany(t.ajanlott_min, t.ajanlott_max, t.egyseg) }}
+            </p>
+            @if (t.valtozas !== null) {
+              @let kov = kovetkezo(t.valtozas);
+              <span class="cimke eredmeny" [class]="kov.osztaly">{{ kov.szoveg }}</span>
+              @if (indok(t); as ok) {
+                <p class="halvany">{{ ok }}</p>
+              }
+            }
+          } @else {
+            <p class="halvany">Ebből végül nem vettetek.</p>
+          }
+        </div>
+      }
+
+      <p class="halvany">
+        A százalék ugyanennyi vendégre és ugyanerre a társaságra vonatkozik. Azt is figyelembe veszi, ha a javasolttól
+        eltérő mennyiséget vettetek, vagy ha nem annyian jöttek, ahányan ígérték.
+      </p>
+      <button class="gomb" (click)="szerkesztesNyit()">Válaszok módosítása</button>
+    </section>
+  } @else {
+    <p class="halvany bevezeto">
+      Pár koppintás, és a következő bulira pontosabban megmondjuk, mennyit érdemes venni.
+    </p>
+
+    <form [formRoot]="urlap">
+      <!-- 1. Létszám -->
+      <section class="kartya blokk">
+        <h3>1. Kik voltak ott?</h3>
+        <div class="vendegek">
+          @for (v of urlap.vendegek; track v.tagok_id().value()) {
+            @let cimke = statuszCimke(v.statusz().value());
+            <label class="vendeg">
+              <input type="checkbox" [formField]="v.ottVolt" />
+              <span class="kitolt">{{ v.nev().value() }}</span>
+              <span class="cimke" [class]="cimke.osztaly">{{ cimke.szoveg }}</span>
+            </label>
+          }
+        </div>
+        <label class="mezo keskeny">
+          <span>További vendégek, akik nincsenek az appban (fő)</span>
+          <input type="number" step="1" [formField]="urlap.tovabbi" />
+        </label>
+        @if (urlap.tovabbi().touched()) {
+          @for (h of urlap.tovabbi().errors(); track h.kind) {
+            <p class="hibauzenet">{{ h.message }}</p>
+          }
+        }
+        <p class="halvany">Összesen <b>{{ ottVoltak() }} fő</b> volt ott.</p>
+      </section>
+
+      <!-- 2. Maradék -->
+      <section class="kartya blokk">
+        <h3>2. Mennyi maradt?</h3>
+        @for (t of urlap.tetelek; track t.id().value()) {
+          <fieldset class="tetel">
+            <legend>{{ t.nev().value() }}</legend>
+
+            <label class="mezo keskeny">
+              <span>Mennyit vettetek? ({{ t.egyseg().value() }})</span>
+              <input inputmode="decimal" placeholder="pl. 10" [formField]="t.vett" />
+            </label>
+            @if (t.ajanlott().value(); as ajanlott) {
+              @if (ajanlott.length) {
+                <div class="valaszok ajanlott" role="group" [attr.aria-label]="'Az ajánlottat vettük: ' + t.nev().value()">
+                  <span class="halvany">Az ajánlottat vettük:</span>
+                  @for (m of ajanlott; track m) {
+                    <button
+                      type="button"
+                      class="gomb kicsi-gomb"
+                      [class.gomb-lila]="t.vett().value().trim() === m"
+                      [attr.aria-pressed]="t.vett().value().trim() === m"
+                      (click)="t.vett().value.set(m)"
+                    >
+                      {{ m }} {{ t.egyseg().value() }}
+                    </button>
+                  }
+                </div>
+              }
+            }
+            @if (t.vett().touched()) {
+              @for (h of t.vett().errors(); track h.kind) {
+                <p class="hibauzenet">{{ h.message }}</p>
+              }
+            }
+
+            @if (t.vett().value().trim() !== '0') {
+              <p class="kerdes">Mennyi maradt belőle?</p>
+              <div class="valaszok" role="group" [attr.aria-label]="'Mennyi maradt: ' + t.nev().value()">
+                @for (v of valaszok; track v.ertek) {
+                  <button
+                    type="button"
+                    class="gomb kicsi-gomb"
+                    [class.gomb-lila]="t.valasz().value() === v.ertek"
+                    [attr.aria-pressed]="t.valasz().value() === v.ertek"
+                    (click)="t.valasz().value.set(v.ertek)"
+                  >
+                    {{ v.szoveg }}
+                  </button>
+                }
+              </div>
+              @if (t.valasz().touched()) {
+                @for (h of t.valasz().errors(); track h.kind) {
+                  <p class="hibauzenet">{{ h.message }}</p>
+                }
+              }
+
+              <label class="mezo keskeny">
+                <span>Ha lemértétek vagy megszámoltátok, pontosan mennyi maradt? ({{ t.egyseg().value() }}, nem kötelező)</span>
+                <input inputmode="decimal" [formField]="t.maradt" />
+              </label>
+              @if (t.maradt().touched()) {
+                @for (h of t.maradt().errors(); track h.kind) {
+                  <p class="hibauzenet">{{ h.message }}</p>
+                }
+              }
+            }
+          </fieldset>
+        } @empty {
+          <p class="uzenet">Ehhez a bulihoz nem volt étel vagy ital a Szavazás fülön.</p>
+        }
+      </section>
+
+      <!-- 3. Kutatás -->
+      <section class="kartya blokk">
+        <h3>3. Kutatás</h3>
+        <label class="vendeg">
+          <input type="checkbox" [formField]="urlap.hozzajarulas" />
+          <span class="kitolt">
+            A résztvevők hozzájárultak, hogy ezek a válaszok név nélkül bekerüljenek a ZERO WASTE kutatásba.
+          </span>
+        </label>
+        <p class="halvany">
+          Nem kötelező, a bevásárlólista enélkül is tanul belőle. A kutatási adatokban nincs név, dátum és helyszín, és a buli
+          törlése után is megmaradnak.
+        </p>
+        @for (h of urlap.hozzajarulas().errors(); track h.kind) {
+          <p class="hibauzenet">{{ h.message }}</p>
+        }
+      </section>
+
+      <div class="urlap-gombok">
+        <button type="submit" class="gomb gomb-lila" [disabled]="urlap().submitting()">
+          {{ urlap().submitting() ? 'Mentés…' : 'Kérdőív beküldése' }}
+        </button>
+        @if (k.kitoltve) {
+          <button type="button" class="gomb" (click)="szerkesztes.set(false)">Mégse</button>
+        }
+      </div>
+    </form>
+  }
+}

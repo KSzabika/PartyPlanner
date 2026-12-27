@@ -1,6 +1,6 @@
-<a class="jegy-kartya" [class.lezajlott]="hatralevoNapok() < 0" [routerLink]="['/buli', buli().buli_id]">
+<a class="jegy-kartya" [class]="szin()" [class.lezajlott]="hatralevoNapok() < 0" [routerLink]="['/buli', buli().buli_id]">
   <!-- Jegy fej -->
-  <div class="jegy-fej" [class]="'szin-' + szinIndex()">
+  <div class="jegy-fej">
     <span class="nagyszam" aria-hidden="true">{{ napSzama() }}</span>
     <span class="cimke-pill">
       <i></i>
@@ -14,6 +14,10 @@
       }
     </div>
   </div>
+
+  @if (buli().kerdoiv_var) {
+    <span class="kerdoiv-var">📝 Kérdőív kitöltésre vár</span>
+  }
 
   <!-- Jegy csonk -->
   <div class="jegy-csonk">

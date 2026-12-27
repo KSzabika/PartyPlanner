@@ -18,10 +18,7 @@ export class Bulijaim {
 
   // GET – csak a bejelentkezett felhasználó bulijai
   protected readonly bulik = httpResource<Buli[]>(
-    () => {
-      const felhasznalo = this.authStore.felhasznalo();
-      return felhasznalo ? vegpontok.sajatBulik(felhasznalo.felhasznalo_id) : undefined;
-    },
+    () => (this.authStore.bejelentkezve() ? vegpontok.sajatBulik() : undefined),
     { defaultValue: [] },
   );
 
@@ -55,6 +52,9 @@ export class Bulijaim {
     });
     return napok.length ? Math.min(...napok) : null;
   });
+
+  // Lezajlott bulik, amelyekhez még nem töltötted ki a kérdőívet
+  protected readonly kerdoivre = computed(() => (this.bulik.hasValue() ? this.bulik.value() : []).filter((b) => b.kerdoiv_var));
 
   // Legutóbbi elöl
   protected readonly archivalt = computed(() =>

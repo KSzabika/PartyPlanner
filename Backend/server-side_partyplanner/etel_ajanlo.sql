@@ -7,7 +7,8 @@ USE `partyplanner`;
 
 -- A hazigazda valasztasa a szavazas alapjan: ezek lesznek a bulin
 ALTER TABLE `etel_ital_lehetoseg`
-  ADD COLUMN IF NOT EXISTS `etel_ital_kivalasztva` tinyint(1) NOT NULL DEFAULT 0;
+  ADD COLUMN IF NOT EXISTS `etel_ital_kivalasztva` tinyint(1) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `etel_ital_alkohol` varchar(10) DEFAULT NULL;
 
 CREATE TABLE IF NOT EXISTS `etel_maradek` (
   `maradek_id` int(11) NOT NULL AUTO_INCREMENT,

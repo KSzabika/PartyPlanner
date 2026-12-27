@@ -1,10 +1,12 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthStore } from '../../auth/auth-store';
-import { monogram } from '../../segedek';
+import { avatarSzin } from '../../segedek';
+import { Profil } from '../profil/profil';
+import { Profilkep } from '../profilkep/profilkep';
 
 @Component({
-  imports: [RouterLink],
+  imports: [Profilkep, RouterLink, Profil],
   selector: 'app-fejlec',
   templateUrl: './fejlec.html',
   styleUrl: './fejlec.css',
@@ -15,7 +17,9 @@ export class Fejlec {
   protected readonly authStore = inject(AuthStore);
   private readonly router = inject(Router);
 
-  protected readonly monogram = monogram;
+  protected readonly avatarSzin = avatarSzin;
+
+  protected readonly profilLatszik = signal(false);
 
   protected readonly masolva = signal(false);
 

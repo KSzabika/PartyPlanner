@@ -44,10 +44,24 @@ export class PenzugyekApi {
       .pipe(catchError(() => throwError(() => new Error('Ezt a kiadást már valaki vállalta.'))));
   }
 
+  // Mégsem vállalom
+  lemond(penzugyId: number): Observable<unknown> {
+    return this.http
+      .delete(`${API}/penzugyek/${penzugyId}/vallalas`)
+      .pipe(catchError(() => throwError(() => new Error('Nem sikerült visszavonni a vállalást.'))));
+  }
+
   // Befizetés
   befizetes(penzugyId: number, befizetett: number): Observable<unknown> {
     return this.http
       .put(`${API}/penzugyek/${penzugyId}/befizetes`, { penzugy_befizetett: befizetett })
       .pipe(catchError(() => throwError(() => new Error('Nem sikerült rögzíteni a befizetést.'))));
+  }
+
+  // Törlés
+  torol(penzugyId: number): Observable<unknown> {
+    return this.http
+      .delete(`${API}/penzugyek/${penzugyId}`)
+      .pipe(catchError(() => throwError(() => new Error('Nem sikerült törölni a kiadást.'))));
   }
 }

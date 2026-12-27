@@ -1,0 +1,109 @@
+.blokk {
+  margin-bottom: 18px;
+}
+
+.bevezeto {
+  margin: 0 0 18px;
+}
+
+.vendegek {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+/* Mobil / nagy képernyő */
+@media (min-width: 700px) {
+  .vendegek {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.vendeg {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--keret);
+  background: var(--felulet-2);
+  cursor: pointer;
+}
+
+.vendeg input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--lila);
+}
+
+.tetel {
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--keret);
+  background: var(--felulet-2);
+}
+
+.tetel legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.tetel p {
+  margin: 4px 0 0;
+}
+
+.tetel legend + * {
+  clear: both;
+}
+
+.tetel .hibauzenet {
+  margin-top: 4px;
+}
+
+.tetel .mezo input {
+  background: var(--felulet);
+}
+
+.tetel .kerdes {
+  margin: 14px 0 6px;
+}
+
+.eredmeny {
+  margin-top: 8px;
+  white-space: normal;
+}
+
+.keskeny {
+  max-width: 420px;
+}
+
+.valaszok,
+.urlap-gombok {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.valaszok .gomb {
+  background: var(--felulet);
+}
+
+.valaszok .gomb-lila {
+  background: linear-gradient(135deg, #7c3aed, #ec4899);
+}
+
+.kicsi-gomb {
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.ajanlott {
+  align-items: center;
+  margin-top: 8px;
+}

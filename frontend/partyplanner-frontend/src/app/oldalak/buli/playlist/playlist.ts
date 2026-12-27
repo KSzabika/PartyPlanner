@@ -100,8 +100,8 @@ export class Zenelista {
     this.dalHiba.set('');
     try {
       await firstValueFrom(this.api.playlistHozzaad(Number(this.id()), sajat.tagok_id, t));
+      // a találatok nyitva maradnak, így nem ugrik el az oldal, és több dal is hozzáadható egymás után
       this.dalok.reload();
-      this.keresesBezar();
     } catch (hiba) {
       this.dalHiba.set((hiba as Error).message);
     }

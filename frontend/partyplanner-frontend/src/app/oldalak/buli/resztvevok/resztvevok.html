@@ -36,7 +36,7 @@
   <p class="hiba">{{ hiba() }}</p>
 }
 
-@if (tagok.isLoading()) {
+@if (tagok.status() === 'loading') {
   <p class="uzenet">Résztvevők betöltése…</p>
 }
 
@@ -45,7 +45,7 @@
   <button class="gomb" (click)="tagok.reload()">Újrapróbálás</button>
 }
 
-@if (tagok.hasValue() && !tagok.isLoading()) {
+@if (tagok.hasValue() && tagok.status() !== 'loading') {
   <div class="kartya">
     <p class="osszesito">
       <span class="cimke cimke-zold">{{ osszesito().elfogadta }} elfogadta</span>
@@ -58,7 +58,7 @@
       @for (t of tagok.value(); track t.tagok_id) {
         @let cimke = statuszCimke(t.tagok_statusz);
         <li>
-          <span class="monogram">{{ monogram(t.felhasznalo_nev) }}</span>
+          <span class="monogram szines" [style.background]="avatarSzin(t.felhasznalo_id, t.felhasznalo_szin)"><app-profilkep [nev]="t.felhasznalo_nev" [avatar]="t.felhasznalo_avatar" /></span>
           <div class="kitolt">
             <strong>{{ t.felhasznalo_nev }}</strong>
             @if (t.tagok_szervezo === 1) {

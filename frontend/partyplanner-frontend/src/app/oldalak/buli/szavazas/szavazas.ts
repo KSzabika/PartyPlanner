@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { form, FormField, FormRoot, required, maxLength } from '@angular/forms/signals';
 import { EtelItal, Tag } from '../../../modellek';
 import { vegpontok } from '../../../api';
 import { AuthStore } from '../../../auth/auth-store';
@@ -10,6 +10,15 @@ import { szazalek, vezetok } from '../../../segedek';
 import { BuliAllapot } from '../buli-allapot';
 
 type Tipus = 'etel' | 'ital';
+
+// Alkoholból fajtánként más az egy főre jutó mennyiség
+const ALKOHOL_FAJTAK = [
+  { kod: '', nev: 'Nem alkoholos' },
+  { kod: 'sor', nev: 'Alkoholos: sör, cider' },
+  { kod: 'bor', nev: 'Alkoholos: bor, pezsgő' },
+  { kod: 'tomeny', nev: 'Alkoholos: tömény' },
+  { kod: 'koktel', nev: 'Alkoholos: koktél' },
+];
 
 interface Terulet {
   tipus: Tipus;
@@ -73,13 +82,14 @@ export class Szavazas {
   protected readonly folyamatban = signal(false);
   protected readonly hiba = signal('');
 
-  protected readonly modell = signal({ nev: '' });
+  protected readonly modell = signal({ nev: '', alkohol: '' });
 
   // Új opció űrlap
   protected readonly opcioForm = form(
     this.modell,
     (path) => {
       required(path.nev, { message: 'Az opció neve kötelező.' });
+      maxLength(path.nev, 100, { message: 'Legfeljebb 100 karakter lehet.' });
     },
     {
       submission: {
@@ -87,7 +97,8 @@ export class Szavazas {
           const tipus = this.nyitottTipus();
           if (!tipus) return null;
           try {
-            await firstValueFrom(this.api.ujLehetoseg(Number(this.id()), tipus, f().value().nev.trim()));
+            const { nev, alkohol } = f().value();
+            await firstValueFrom(this.api.ujLehetoseg(Number(this.id()), tipus, nev.trim(), alkohol));
             this.etelital.reload();
             this.urlapBezar();
             return null;
@@ -100,7 +111,7 @@ export class Szavazas {
   );
 
   protected urlapNyit(tipus: Tipus): void {
-    this.modell.set({ nev: '' });
+    this.modell.set({ nev: '', alkohol: '' });
     this.opcioForm().reset();
     this.nyitottTipus.set(tipus);
   }
@@ -147,6 +158,34 @@ export class Szavazas {
     this.folyamatban.set(false);
   }
 
+  // Házigazda: opció törlése (pl. elírás)
+  protected async torles(lehetoseg: EtelItal): Promise<void> {
+    if (!confirm(`Biztosan törlöd: ${lehetoseg.etel_ital_nev}? A szavazatok és a bevásárlólistán a vállalások is törlődnek.`)) return;
+    this.folyamatban.set(true);
+    this.hiba.set('');
+    try {
+      await firstValueFrom(this.api.lehetosegTorles(lehetoseg.etel_ital_lehetoseg_id));
+    } catch (hiba) {
+      this.hiba.set((hiba as Error).message);
+    }
+    this.etelital.reload();
+    this.folyamatban.set(false);
+  }
+
+  // Házigazda: alkoholos-e
+  protected async alkoholJelol(lehetoseg: EtelItal, fajta: string): Promise<void> {
+    this.folyamatban.set(true);
+    this.hiba.set('');
+    try {
+      await firstValueFrom(this.api.alkohol(lehetoseg.etel_ital_lehetoseg_id, fajta));
+    } catch (hiba) {
+      this.hiba.set((hiba as Error).message);
+    }
+    this.etelital.reload();
+    this.folyamatban.set(false);
+  }
+
+  protected readonly alkoholFajtak = ALKOHOL_FAJTAK;
   protected readonly szazalek = szazalek;
 }
 

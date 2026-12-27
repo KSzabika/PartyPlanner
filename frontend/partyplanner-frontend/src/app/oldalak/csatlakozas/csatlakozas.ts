@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { form, FormField, FormRoot, required, minLength, maxLength } from '@angular/forms/signals';
+import { form, FormField, FormRoot, required, maxLength } from '@angular/forms/signals';
 import { AuthStore } from '../../auth/auth-store';
 import { BuliApi } from '../../buli-api';
 import { Fejlec } from '../../komponensek/fejlec/fejlec';
@@ -30,8 +30,7 @@ export class Csatlakozas {
     this.modell,
     (path) => {
       required(path.kod, { message: 'A meghívókód kötelező.' });
-      minLength(path.kod, 8, { message: 'A kód 8 karakter.' });
-      maxLength(path.kod, 8, { message: 'A kód 8 karakter.' });
+      maxLength(path.kod, 20, { message: 'Ez túl hosszú, nézd meg újra a kódot.' });
     },
     {
       // Beküldés

@@ -17,7 +17,7 @@
 
     <label class="mezo">
       <span>Dátum *</span>
-      <input type="date" max="9999-12-31" [formField]="buliForm.datum" />
+      <input type="date" [attr.min]="ma" max="9999-12-31" [formField]="buliForm.datum" />
     </label>
     @if (buliForm.datum().touched()) {
       @for (hiba of buliForm.datum().errors(); track hiba.kind) {
@@ -30,6 +30,8 @@
       <input [formField]="buliForm.helyszin" />
     </label>
 
+    <app-szin-valaszto [(szin)]="buliForm.szin().value" />
+
     <button type="submit" class="gomb gomb-lila teljes" [disabled]="buliForm().submitting()">
       {{ buliForm().submitting() ? 'Létrehozás…' : 'Létrehozás' }}
     </button>
@@ -39,7 +41,7 @@
   <!-- Élő előnézet: így fog kinézni a belépőjegy -->
   <aside class="elonezet" aria-label="Belépőjegy előnézet">
     <p class="elonezet-cim">Előnézet</p>
-    <div class="mini-jegy">
+    <div class="mini-jegy" [class]="'jegyszin-' + modell().szin">
       <span class="nagyszam" aria-hidden="true">{{ napSzama() }}</span>
       <svg class="matrica" viewBox="0 0 120 120" aria-hidden="true">
         <defs><path id="uj-buli-kor" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" /></defs>

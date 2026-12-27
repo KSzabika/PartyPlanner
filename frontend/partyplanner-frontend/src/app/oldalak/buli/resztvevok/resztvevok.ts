@@ -5,10 +5,12 @@ import { Buli, Tag } from '../../../modellek';
 import { vegpontok } from '../../../api';
 import { AuthStore } from '../../../auth/auth-store';
 import { TagokApi } from '../../../tagok-api';
-import { monogram, statuszCimke } from '../../../segedek';
+import { avatarSzin, statuszCimke } from '../../../segedek';
 import { BuliAllapot } from '../buli-allapot';
+import { Profilkep } from '../../../komponensek/profilkep/profilkep';
 
 @Component({
+  imports: [Profilkep],
   selector: 'app-resztvevok',
   templateUrl: './resztvevok.html',
   styleUrl: './resztvevok.css',
@@ -57,7 +59,7 @@ export class Resztvevok {
   protected readonly hiba = signal('');
 
   protected readonly statuszCimke = statuszCimke;
-  protected readonly monogram = monogram;
+  protected readonly avatarSzin = avatarSzin;
 
   // Részvétel mentése
   protected async reszvetel(statusz: number): Promise<void> {

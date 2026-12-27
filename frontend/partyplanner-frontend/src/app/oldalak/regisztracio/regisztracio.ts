@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { form, FormField, FormRoot, required, email, minLength, validate } from '@angular/forms/signals';
+import { form, FormField, FormRoot, required, email, minLength, validate, maxLength } from '@angular/forms/signals';
 import { AuthStore } from '../../auth/auth-store';
 import { FelhasznaloApi } from '../../auth/felhasznalo-api';
 import { Fejlec } from '../../komponensek/fejlec/fejlec';
@@ -49,7 +49,9 @@ export class Regisztracio {
           : null,
       );
       required(path.jelszo, { message: 'A jelszó kötelező.' });
-      minLength(path.jelszo, 6, { message: 'A jelszó legalább 6 karakter legyen.' });
+      maxLength(path.jelszo, 72, { message: 'A jelszó legfeljebb 72 karakter lehet.' });
+      maxLength(path.nev, 50, { message: 'Legfeljebb 50 karakter lehet.' });
+      minLength(path.jelszo, 8, { message: 'A jelszó legalább 8 karakter legyen.' });
       // Jelszó egyezés
       validate(path.jelszoUjra, ({ value, valueOf }) =>
         value() === valueOf(path.jelszo) ? null : { kind: 'elteres', message: 'A két jelszó nem egyezik.' },
@@ -68,6 +70,7 @@ export class Regisztracio {
               felhasznalo_id: uj.felhasznalo_id,
               felhasznalo_nev: uj.felhasznalo_nev,
               felhasznalo_email: uj.felhasznalo_email,
+              token: uj.token,
             });
             mentesTorles('regisztracio-urlap');
             await this.router.navigateByUrl('/bulik');

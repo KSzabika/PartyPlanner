@@ -2,17 +2,33 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../db");
 const naploz = require("../naplozas");
+const { urlbol, sorbol, csakTag, csakNyitott, csakSzervezo } = require("../middleware/jogosultsag");
+const { ellenoriz, valasztek, igenNem } = require("../middleware/ellenorzes");
+
+const tagBulija = sorbol("tagok", "tagok_id");
 
 
-const statuszSzoveg = { 0: "nem vesz reszt", 1: "reszt vesz", 2: "talan" };
+const statuszSzoveg = { 0: "nem jön", 1: "jön", 2: "talán" };
+
+// A buli letrehozojat nem lehet eltavolitani, es a szervezoi jogat sem lehet elvenni
+async function nemALetrehozo(req, res, next) {
+  const [sorok] = await pool.query(
+    "SELECT t.tagok_id FROM tagok t JOIN buli b ON b.buli_id = t.buli_id AND b.felhasznalo_id = t.felhasznalo_id WHERE t.tagok_id = ?",
+    [req.params.id]
+  );
+  if (sorok.length > 0) {
+    return res.status(403).json({ error: "A buli letrehozojat nem lehet eltavolitani vagy lefokozni." });
+  }
+  next();
+}
 
 //egy buli osszes tagja, a felhasznalo nevevel egyutt
-router.get("/buli/:buliId", async (req, res) => {
+router.get("/buli/:buliId", csakTag(urlbol("buliId")), async (req, res) => {
   try {
     const { buliId } = req.params;
     const [sorok] = await pool.query(
       `SELECT t.tagok_id, t.buli_id, t.felhasznalo_id, t.tagok_szervezo, t.tagok_statusz,
-              f.felhasznalo_nev, f.felhasznalo_email
+              f.felhasznalo_nev, f.felhasznalo_email, f.felhasznalo_szin, f.felhasznalo_avatar
        FROM tagok t
        JOIN felhasznalo f ON t.felhasznalo_id = f.felhasznalo_id
        WHERE t.buli_id = ?`,
@@ -27,14 +43,16 @@ router.get("/buli/:buliId", async (req, res) => {
 
 // reszveteli statusz modositasa (ott leszek / nem leszek ott / talan)
 
-router.put("/:id/statusz", async (req, res) => {
+router.put("/:id/statusz", csakTag(tagBulija), csakNyitott, ellenoriz(valasztek("tagok_statusz", [0, 1, 2])), async (req, res) => {
   try {
     const { id } = req.params;
-    const { tagok_statusz } = req.body;
 
-    if (tagok_statusz === undefined || tagok_statusz === null) {
-      return res.status(400).json({ error: "A tagok_statusz mezo kotelezo!" });
+    // mindenki csak a sajat valaszat allithatja
+    if (req.tag.tagok_id !== Number(id)) {
+      return res.status(403).json({ error: "Csak a sajat reszveteledet modosithatod." });
     }
+
+    const { tagok_statusz } = req.body;
 
     const [regiSorok] = await pool.query(
       `SELECT t.tagok_statusz, t.buli_id, t.felhasznalo_id, f.felhasznalo_nev, b.buli_nev
@@ -60,9 +78,9 @@ router.put("/:id/statusz", async (req, res) => {
       return res.status(404).json({ error: "A tag nem talalhato!" });
     }
 
-    const regiSzoveg = statuszSzoveg[regi.tagok_statusz] ?? "ismeretlen";
+    const regiSzoveg = statuszSzoveg[regi.tagok_statusz] ?? "még nem válaszolt";
     const ujSzoveg = statuszSzoveg[tagok_statusz] ?? tagok_statusz;
-    const leiras = `${regi.felhasznalo_nev} reszveteli statusza (${regi.buli_nev}): ${regiSzoveg} -> ${ujSzoveg}`;
+    const leiras = `${regi.felhasznalo_nev} részvétele: ${regiSzoveg} → ${ujSzoveg}`;
 
     await naploz(regi.felhasznalo_id, regi.buli_id, "statusz_valtas", leiras);
 
@@ -74,14 +92,10 @@ router.put("/:id/statusz", async (req, res) => {
 });
 
 // szervezove kinevezes / visszavonas
-router.put("/:id/szervezo", async (req, res) => {
+router.put("/:id/szervezo", csakTag(tagBulija), csakNyitott, csakSzervezo, nemALetrehozo, ellenoriz(igenNem("tagok_szervezo")), async (req, res) => {
   try {
     const { id } = req.params;
     const { tagok_szervezo } = req.body;
-
-    if (tagok_szervezo === undefined) {
-      return res.status(400).json({ error: "A tagok_szervezo mezo kotelezo!" });
-    }
 
     const [eredmeny] = await pool.query(
       "UPDATE tagok SET tagok_szervezo = ? WHERE tagok_id = ?",
@@ -101,7 +115,7 @@ router.put("/:id/szervezo", async (req, res) => {
 
 // tag eltavolitasa (csak a host)
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", csakTag(tagBulija), csakNyitott, csakSzervezo, nemALetrehozo, async (req, res) => {
   try {
     const { id } = req.params;
 

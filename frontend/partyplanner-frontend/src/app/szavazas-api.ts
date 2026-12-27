@@ -9,10 +9,21 @@ export class SzavazasApi {
   private readonly http = inject(HttpClient);
 
   // Új étel/ital opció
-  ujLehetoseg(buliId: number, tipus: 'etel' | 'ital', nev: string): Observable<unknown> {
+  ujLehetoseg(buliId: number, tipus: 'etel' | 'ital', nev: string, alkohol: string): Observable<unknown> {
     return this.http
-      .post(`${API}/etelital/lehetoseg`, { buli_id: buliId, etel_ital_tipus: tipus, etel_ital_nev: nev })
-      .pipe(catchError(() => throwError(() => new Error('Nem sikerült hozzáadni az opciót.'))));
+      .post(`${API}/etelital/lehetoseg`, {
+        buli_id: buliId,
+        etel_ital_tipus: tipus,
+        etel_ital_nev: nev,
+        etel_ital_alkohol: alkohol || null,
+      })
+      .pipe(
+        catchError((hiba: HttpErrorResponse) =>
+          throwError(
+            () => new Error(hiba.status === 409 ? 'Ez már rajta van a listán.' : 'Nem sikerült hozzáadni az opciót.'),
+          ),
+        ),
+      );
   }
 
   // Étel/ital szavazat (1 = igen, 0 = visszavonás)
@@ -34,6 +45,20 @@ export class SzavazasApi {
         etel_ital_kivalasztva: kivalasztva ? 1 : 0,
       })
       .pipe(catchError(() => throwError(() => new Error('Nem sikerült menteni a választást.'))));
+  }
+
+  // Házigazda: alkoholos-e az ital
+  alkohol(lehetosegId: number, fajta: string): Observable<unknown> {
+    return this.http
+      .put(`${API}/etelital/lehetoseg/${lehetosegId}/alkohol`, { etel_ital_alkohol: fajta || null })
+      .pipe(catchError(() => throwError(() => new Error('Nem sikerült menteni.'))));
+  }
+
+  // Házigazda: opció törlése
+  lehetosegTorles(lehetosegId: number): Observable<unknown> {
+    return this.http
+      .delete(`${API}/etelital/lehetoseg/${lehetosegId}`)
+      .pipe(catchError(() => throwError(() => new Error('Nem sikerült törölni az opciót.'))));
   }
 
   // ---------- Playlist (Deezer keresés) ----------

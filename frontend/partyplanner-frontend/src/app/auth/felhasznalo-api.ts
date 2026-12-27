@@ -18,6 +18,23 @@ export class FelhasznaloApi {
       .pipe(catchError(hibaKezeles));
   }
 
+  // Profil módosítása
+  profil(
+    nev: string,
+    szin: string,
+    avatar: string | null,
+    szuletesiDatum: string | null,
+  ): Observable<Partial<Bejelentkezett>> {
+    return this.http
+      .put<Partial<Bejelentkezett>>(`${API}/felhasznalok/en`, {
+        felhasznalo_nev: nev,
+        felhasznalo_szin: szin,
+        felhasznalo_avatar: avatar,
+        felhasznalo_szuletesi_datum: szuletesiDatum,
+      })
+      .pipe(catchError(() => throwError(() => new Error('Nem sikerült menteni a profilt.'))));
+  }
+
   // Regisztráció
   regisztracio(nev: string, email: string, jelszo: string, szuletesiDatum: string): Observable<Bejelentkezett> {
     return this.http
@@ -36,8 +53,10 @@ function hibaKezeles(hiba: HttpErrorResponse) {
   let uzenet = 'Hiba történt, próbáld újra.';
   if (hiba.status === 401) {
     uzenet = 'Hibás e-mail vagy jelszó.';
-  } else if (hiba.status === 400) {
+  } else if (hiba.status === 409) {
     uzenet = 'Ez az e-mail már foglalt.';
+  } else if (hiba.status === 400 || hiba.status === 422) {
+    uzenet = 'Hibás vagy hiányzó adat.';
   }
   return throwError(() => new Error(uzenet));
 }

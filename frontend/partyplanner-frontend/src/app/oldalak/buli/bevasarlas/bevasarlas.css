@@ -1,5 +1,5 @@
 .bevezeto {
-  margin: -8px 0 18px;
+  margin: 0 0 14px;
 }
 
 .ket-oszlop {
@@ -64,4 +64,48 @@
 .uzenet a {
   color: var(--lila);
   font-weight: bold;
+}
+
+/* Létszám és a számolás részletei */
+.letszam {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-bottom: 18px;
+}
+
+.letszam p {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+}
+
+.nagy {
+  display: block;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.kerdes,
+.egyutt {
+  margin: 0 0 14px;
+}
+
+.kerdes a {
+  color: var(--lila);
+  font-weight: bold;
+}
+
+.reszlet {
+  margin: -4px 0 8px;
+}
+
+.tetel .cimke {
+  margin: 0 6px 4px 0;
+}
+
+.megjegyzes {
+  margin: 18px 0 0;
 }

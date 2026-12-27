@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, throwError } from 'rxjs';
 import { API } from './api';
 
@@ -16,8 +16,15 @@ export class BevasarlasApi {
         bevasarlas_mennyiseg: mennyiseg,
       })
       .pipe(
-        catchError(() =>
-          throwError(() => new Error('Nem sikerült a vállalás. Lehet, hogy közben más vállalta, frissítsd az oldalt.')),
+        catchError((hiba: HttpErrorResponse) =>
+          throwError(
+            () =>
+              new Error(
+                hiba.status === 403
+                  ? 'Alkoholt csak 18 év felett lehet vállalni. Ha hiányzik a születési dátumod, a profilodban pótolhatod.'
+                  : 'Nem sikerült a vállalás. Lehet, hogy közben más vállalta, frissítsd az oldalt.',
+              ),
+          ),
         ),
       );
   }

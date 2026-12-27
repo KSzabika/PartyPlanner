@@ -29,6 +29,18 @@
   }
 
   @if (bulik.hasValue() && !bulik.isLoading()) {
+    <!-- Kitöltésre váró kérdőív -->
+    @for (b of kerdoivre(); track b.buli_id) {
+      <a class="kerdoiv-hiv" [routerLink]="['/buli', b.buli_id, 'kerdoiv']">
+        <span class="ikon" aria-hidden="true">📝</span>
+        <span class="szoveg">
+          <b>Milyen volt? Töltsd ki a kérdőívet!</b>
+          {{ b.buli_nev }}: mennyi étel maradt? Egy perc az egész.
+        </span>
+        <span class="nyil">Kitöltöm →</span>
+      </a>
+    }
+
     <!-- Fülek -->
     <div class="bulik-fulek" role="tablist">
       <button role="tab" [class.aktiv]="aktivFul() === 'aktualis'" [attr.aria-selected]="aktivFul() === 'aktualis'" (click)="aktivFul.set('aktualis')">
@@ -36,6 +48,9 @@
       </button>
       <button role="tab" [class.aktiv]="aktivFul() === 'archivalt'" [attr.aria-selected]="aktivFul() === 'archivalt'" (click)="aktivFul.set('archivalt')">
         Archivált <span class="szam">{{ archivalt().length }}</span>
+        @if (kerdoivre().length) {
+          <i class="jelzes" title="Kérdőív vár kitöltésre"></i>
+        }
       </button>
     </div>
 

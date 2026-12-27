@@ -23,25 +23,13 @@
   color: #fff;
   background:
     radial-gradient(circle at 92% 8%, rgba(253, 224, 71, 0.45), transparent 30%),
-    linear-gradient(115deg, #5b21b6 0%, #9333ea 45%, #ec4899 100%);
+    linear-gradient(115deg, var(--jegy-1) 0%, var(--jegy-2) 47%, var(--jegy-3) 100%);
   -webkit-mask:
     radial-gradient(circle 14px at 0 100%, transparent 98%, #000) bottom left / 51% 100% no-repeat,
     radial-gradient(circle 14px at 100% 100%, transparent 98%, #000) bottom right / 51% 100% no-repeat;
   mask:
     radial-gradient(circle 14px at 0 100%, transparent 98%, #000) bottom left / 51% 100% no-repeat,
     radial-gradient(circle 14px at 100% 100%, transparent 98%, #000) bottom right / 51% 100% no-repeat;
-}
-
-.jegy-fej.szin-1 {
-  background:
-    radial-gradient(circle at 92% 8%, rgba(253, 224, 71, 0.4), transparent 30%),
-    linear-gradient(115deg, #134e4a 0%, #0d9488 50%, #5eead4 100%);
-}
-
-.jegy-fej.szin-2 {
-  background:
-    radial-gradient(circle at 92% 8%, rgba(255, 255, 255, 0.35), transparent 30%),
-    linear-gradient(115deg, #9a3412 0%, #ea580c 45%, #facc15 100%);
 }
 
 .nagyszam {
@@ -182,31 +170,19 @@
 }
 
 /* Minden jegy saját színe a csonkon is */
-.jegy-kartya {
-  --jegy-szin: #a855f7;
-}
-
-.jegy-kartya:has(.szin-1) {
-  --jegy-szin: #14b8a6;
-}
-
-.jegy-kartya:has(.szin-2) {
-  --jegy-szin: #f97316;
-}
-
 .jegy-csonk {
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--jegy-szin) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--jegy-2) 16%, transparent), transparent 70%),
     var(--felulet);
-  border-color: color-mix(in srgb, var(--jegy-szin) 30%, var(--keret));
+  border-color: color-mix(in srgb, var(--jegy-2) 30%, var(--keret));
 }
 
 .jegy-csonk::before {
-  border-top-color: color-mix(in srgb, var(--jegy-szin) 45%, transparent);
+  border-top-color: color-mix(in srgb, var(--jegy-2) 45%, transparent);
 }
 
 .stat .sav-kitoltes {
-  background: linear-gradient(90deg, var(--jegy-szin), var(--rozsa));
+  background: linear-gradient(90deg, var(--jegy-2), var(--rozsa));
 }
 
 /* Lezajlott: a szín marad, pecsét jelzi */
@@ -229,4 +205,14 @@
 .lezajlott .cimke-pill i {
   background: rgba(255, 255, 255, 0.7);
   box-shadow: none;
+}
+
+/* Kitöltetlen kérdőív: feltűnő sáv a jegy közepén */
+.kerdoiv-var {
+  padding: 10px 24px;
+  background: var(--sarga);
+  color: #1b1530;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
 }

@@ -16,8 +16,32 @@
 }
 
 @if (lista.hasValue() && (lista.value().length || !lista.isLoading())) {
+  <!-- Várható létszám: ebből jönnek a mennyiségek -->
+  @if (ajanlas.hasValue()) {
+    @let l = ajanlas.value().letszam;
+    <div class="kartya letszam">
+      <div>
+        <span class="halvany">Várható létszám</span>
+        <b class="nagy">{{ szam(l.becsult) }} fő</b>
+      </div>
+      <p class="halvany">
+        {{ l.igen }} biztosan jön, {{ l.talan }} talán (ők {{ szazalek(l.talan_arany, 1) }}%-kal számítanak).
+        @if (l.nincs_valasz > 0) {
+          {{ l.nincs_valasz }} meghívott még nem válaszolt, ők nincsenek benne.
+        }
+      </p>
+    </div>
+  }
+
+  @if (lezajlott() && host()) {
+    <p class="kerdes">
+      <strong>Mennyi maradt?</strong> A <a routerLink="../kerdoiv">Kérdőív</a> fülön add meg, így a következő bulinál
+      pontosabbak lesznek a mennyiségek.
+    </p>
+  }
+
   @if (teruletek().length) {
-    <p class="halvany bevezeto">A mennyiségek az Ételajánlóból jönnek. Vállald el, amit te hozol!</p>
+    <p class="halvany bevezeto">Ennyit érdemes venni a várható létszámra. Vállald el, amit te hozol!</p>
   } @else {
     <p class="uzenet">
       Még nincs mit venni. A lista akkor készül el, ha a házigazda a <a routerLink="../szavazas">Szavazás</a> fülön
@@ -26,9 +50,20 @@
   }
 
   <div class="ket-oszlop">
-    @for (terulet of teruletek(); track terulet.cim) {
+    @for (terulet of teruletek(); track terulet.csoport) {
       <section class="kartya">
         <h3>{{ terulet.ikon }} {{ terulet.cim }}</h3>
+
+        @if (terulet.csoport === 'alkohol' && ajanlas.hasValue()) {
+          <p class="halvany egyutt">
+            Csak a 18 év felettiekre számolunk ({{ szam(ajanlas.value().letszam.felnott) }} fő), összesen fejenként 1
+            egységgel. Ez felső határ, nem cél, és aki vezet, az ne igyon.
+          </p>
+        } @else if (terulet.osztozik && ajanlas.hasValue()) {
+          <p class="halvany egyutt">
+            Ezek együtt elegek {{ szam(ajanlas.value().letszam.becsult) }} főre, nem külön-külön.
+          </p>
+        }
 
         @for (t of terulet.tetelek; track t.etel_ital_lehetoseg_id) {
           <div class="tetel">
@@ -38,6 +73,22 @@
                 <b class="mennyiseg">{{ tartomany(t.ajanlott_min, t.ajanlott_max, t.egyseg) }}</b>
               }
             </div>
+
+            @if (t.ajanlott_max && reszletek().get(t.etel_ital_lehetoseg_id); as r) {
+              <p class="halvany reszlet">
+                kb. {{ szam(r.fore) }} főre · {{ r.szavazatok }} szavazat · hagyományos számolással
+                {{ szam(r.hagyomanyos) }} {{ t.egyseg }}
+              </p>
+              <p class="halvany reszlet">
+                Alapadag: {{ szam(r.fejadag) }} {{ t.egyseg }} / fő{{ r.megjegyzes ? ' (' + r.megjegyzes + ')' : '' }}
+                @if (!r.ismert) {
+                  · ezt nem ismerjük, ezért átlagos adaggal számoltunk
+                }
+              </p>
+              @if (tanulas(r.szorzo); as tanult) {
+                <span class="cimke cimke-lila">{{ tanult }}</span>
+              }
+            }
 
             @if (!t.ajanlott_max) {
               <span class="cimke cimke-piros">Már nem kell</span>
@@ -52,7 +103,7 @@
               <ul class="lista">
                 @for (v of t.vallalasok; track v.bevasarlas_id) {
                   <li>
-                    <span class="monogram">{{ monogram(v.felhasznalo_nev) }}</span>
+                    <span class="monogram szines" [style.background]="avatarSzin(v.felhasznalo_id, v.felhasznalo_szin)"><app-profilkep [nev]="v.felhasznalo_nev" [avatar]="v.felhasznalo_avatar" /></span>
                     <div class="kitolt">
                       {{ v.felhasznalo_nev }}
                       <div class="halvany">
@@ -103,4 +154,15 @@
       </section>
     }
   </div>
+
+  @if (alkoholok().length) {
+    <p class="halvany megjegyzes">
+      Ebből nem ajánlunk semennyit, mert nincs olyan vendég, akiről tudjuk, hogy elmúlt 18: {{ alkoholok().join(', ') }}.
+    </p>
+  }
+  @if (teruletek().length) {
+    <p class="halvany megjegyzes">
+      A számolás az allergiákat nem ismeri: különleges étrendnél külön gondoskodj a biztonságos ételről.
+    </p>
+  }
 }

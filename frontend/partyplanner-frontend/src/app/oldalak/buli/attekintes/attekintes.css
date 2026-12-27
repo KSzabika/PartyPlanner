@@ -66,6 +66,7 @@
 .hatalmas .per {
   font-size: 30px;
   color: var(--halvany);
+  white-space: nowrap;
 }
 
 .hatalmas .per.kisebb {
@@ -81,10 +82,16 @@
 /* Résztvevők */
 .resztvevok { grid-column: span 4; }
 
+/* A gyűrű a szám mellett van, és helyet is foglal, így nem lóghat rá a képekre */
+.letszam-sor {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
 .gyuru {
-  position: absolute;
-  right: 22px;
-  top: 60px;
+  flex: none;
   width: 130px;
   height: 130px;
 }
@@ -97,7 +104,7 @@
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 8px;
-  margin-top: 54px;
+  margin-top: 16px;
 }
 
 .arcok span {
@@ -518,11 +525,6 @@
   letter-spacing: -0.8px;
 }
 
-.naplo-kartya .monogram {
-  background: #1b1530;
-  color: var(--sarga);
-}
-
 .naplo-kartya .naplo li {
   border-color: rgba(27, 21, 48, 0.12);
 }
@@ -598,6 +600,14 @@
 }
 
 @media (max-width: 640px) {
+  .hatalmas {
+    font-size: 46px;
+  }
+
+  .hatalmas .per.kisebb {
+    font-size: 19px;
+  }
+
   .bento > .lap {
     grid-column: span 12;
   }
@@ -609,4 +619,9 @@
 
 .opcio .kitolt.tele {
   box-shadow: none;
+}
+
+/* Színes háttéren mindig sötét betű, sötét módban is */
+.naplo li .monogram.szines {
+  color: #1b1530;
 }

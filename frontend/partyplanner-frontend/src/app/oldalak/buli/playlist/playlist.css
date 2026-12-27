@@ -68,6 +68,11 @@
   font-size: 13px;
 }
 
+.talalat-bezar {
+  display: block;
+  margin: 0 0 8px auto;
+}
+
 .talalatok {
   max-height: 360px;
   overflow-y: auto;

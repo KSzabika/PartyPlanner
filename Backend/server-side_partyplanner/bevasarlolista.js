@@ -12,7 +12,7 @@ async function lista(buliId) {
 
   const [vallalasok] = await pool.query(
     `SELECT v.bevasarlas_id, v.etel_ital_lehetoseg_id, v.tagok_id, v.bevasarlas_mennyiseg, v.bevasarlas_megvette,
-            f.felhasznalo_nev
+            f.felhasznalo_id, f.felhasznalo_nev, f.felhasznalo_szin, f.felhasznalo_avatar
      FROM bevasarlas v
      JOIN etel_ital_lehetoseg l ON v.etel_ital_lehetoseg_id = l.etel_ital_lehetoseg_id
      JOIN tagok t ON v.tagok_id = t.tagok_id
@@ -34,6 +34,8 @@ async function lista(buliId) {
         tipus: t.tipus,
         kivalasztva: t.kivalasztva,
         egyseg: t.egyseg,
+        csoport: t.csoport,
+        alkohol: t.alkohol,
         ajanlott_min: t.ajanlott_min,
         ajanlott_max: t.ajanlott_max,
         vallalt,

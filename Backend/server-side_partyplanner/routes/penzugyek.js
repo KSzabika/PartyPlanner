@@ -2,9 +2,23 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../db");
 const naploz = require("../naplozas");
+const { urlbol, torzsbol, sorbol, csakTag, csakNyitott, buliTagja } = require("../middleware/jogosultsag");
+const { ellenoriz, szoveg, egesz, nemKotelezoAzonosito } = require("../middleware/ellenorzes");
+const { body } = require("express-validator");
+
+const kiadasBulija = sorbol("penzugyek", "penzugy_id");
+
+// Csak az modosithatja, aki fizeti, vagy a szervezo
+async function sajatVagySzervezo(req, res, next) {
+  const [sorok] = await pool.query("SELECT tagok_id FROM penzugyek WHERE penzugy_id = ?", [req.params.id]);
+  if (!req.tag.tagok_szervezo && sorok[0]?.tagok_id !== req.tag.tagok_id) {
+    return res.status(403).json({ error: "Csak a sajat kiadasodat modosithatod." });
+  }
+  next();
+}
 
 
-router.get("/buli/:buliId", async (req, res) => {
+router.get("/buli/:buliId", csakTag(urlbol("buliId")), async (req, res) => {
   try {
     const { buliId } = req.params;
     const [sorok] = await pool.query("SELECT * FROM penzugyek WHERE buli_id = ?", [buliId]);
@@ -16,7 +30,7 @@ router.get("/buli/:buliId", async (req, res) => {
 });
 
 // teljes koltseg / befizetett / hatralek
-router.get("/buli/:buliId/osszesites", async (req, res) => {
+router.get("/buli/:buliId/osszesites", csakTag(urlbol("buliId")), async (req, res) => {
   try {
     const { buliId } = req.params;
     const [sorok] = await pool.query(
@@ -35,16 +49,28 @@ router.get("/buli/:buliId/osszesites", async (req, res) => {
   }
 });
 
+const LEGTOBB = 100000000; // Ft
+const kiadasAdatok = [
+  szoveg("penzugy_megnevezes", 150),
+  egesz("penzugy_osszeg", 1, LEGTOBB),
+  nemKotelezoAzonosito("tagok_id") // tagok_id nelkul vallalhato
+];
+const nemTobbAzArnal = body("penzugy_befizetett")
+  .custom((befizetett, { req }) => (befizetett ?? 0) <= req.body.penzugy_osszeg)
+  .withMessage("A befizetett osszeg nem lehet tobb a kiadasnal.");
+const ujKiadas = ellenoriz(
+  ...kiadasAdatok,
+  body("penzugy_befizetett").optional({ values: "null" }).isInt({ min: 0 }).withMessage("Ervenytelen befizetett osszeg."),
+  nemTobbAzArnal
+);
+
 //uj kiadas rogzitese
-router.post("/", async (req, res) => {
+router.post("/", csakTag(torzsbol), csakNyitott, ujKiadas, async (req, res) => {
   try {
     const { buli_id, tagok_id, penzugy_megnevezes, penzugy_osszeg, penzugy_befizetett } = req.body;
 
-    // tagok_id nelkul vallalhato
-    if (!buli_id || !penzugy_megnevezes || penzugy_osszeg === undefined) {
-      return res.status(400).json({
-        error: "A buli_id, penzugy_megnevezes es penzugy_osszeg mezok kotelezok!"
-      });
+    if (tagok_id && !(await buliTagja(tagok_id, buli_id))) {
+      return res.status(400).json({ error: "A fizeto nem tagja ennek a bulinak!" });
     }
 
     const [eredmeny] = await pool.query(
@@ -53,23 +79,13 @@ router.post("/", async (req, res) => {
       [buli_id, tagok_id || null, penzugy_megnevezes, penzugy_osszeg, penzugy_osszeg, penzugy_befizetett || 0]
     );
 
-    const [infoSorok] = await pool.query(
-      `SELECT f.felhasznalo_id, f.felhasznalo_nev
-       FROM tagok t
-       JOIN felhasznalo f ON t.felhasznalo_id = f.felhasznalo_id
-       WHERE t.tagok_id = ?`,
-      [tagok_id]
+    // az kerul a naploba, aki felvette (nem az, aki fizeti)
+    await naploz(
+      req.felhasznaloId,
+      buli_id,
+      "koltseg_rogzites",
+      `Rögzített egy kiadást: ${penzugy_megnevezes} (${penzugy_osszeg} Ft)`
     );
-
-    if (infoSorok.length > 0) {
-      const info = infoSorok[0];
-      await naploz(
-        info.felhasznalo_id,
-        buli_id,
-        "koltseg_rogzites",
-        `${info.felhasznalo_nev} rogzitett egy kiadast: ${penzugy_megnevezes} (${penzugy_osszeg} Ft)`
-      );
-    }
 
     res.status(201).json({ penzugy_id: eredmeny.insertId, buli_id, tagok_id, penzugy_megnevezes, penzugy_osszeg });
   } catch (hiba) {
@@ -79,13 +95,13 @@ router.post("/", async (req, res) => {
 });
 
 // kiadas modositasa
-router.put("/:id", async (req, res) => {
+router.put("/:id", csakTag(kiadasBulija), csakNyitott, sajatVagySzervezo, ellenoriz(...kiadasAdatok), async (req, res) => {
   try {
     const { id } = req.params;
     const { penzugy_megnevezes, penzugy_osszeg, tagok_id } = req.body;
 
-    if (!penzugy_megnevezes || penzugy_osszeg === undefined) {
-      return res.status(400).json({ error: "A penzugy_megnevezes es penzugy_osszeg mezok kotelezok!" });
+    if (tagok_id && !(await buliTagja(tagok_id, req.tag.buli_id))) {
+      return res.status(400).json({ error: "A fizeto nem tagja ennek a bulinak!" });
     }
 
     const [eredmeny] = await pool.query(
@@ -108,14 +124,10 @@ router.put("/:id", async (req, res) => {
 });
 
 // kiadas vallalasa
-router.put("/:id/vallalas", async (req, res) => {
+router.put("/:id/vallalas", csakTag(kiadasBulija), csakNyitott, async (req, res) => {
   try {
     const { id } = req.params;
-    const { tagok_id } = req.body;
-
-    if (!tagok_id) {
-      return res.status(400).json({ error: "A tagok_id mezo kotelezo!" });
-    }
+    const { tagok_id } = req.tag; // mindenki csak a sajat neveben vallalhat
 
     const [eredmeny] = await pool.query(
       "UPDATE penzugyek SET tagok_id = ? WHERE penzugy_id = ? AND tagok_id IS NULL",
@@ -133,30 +145,47 @@ router.put("/:id/vallalas", async (req, res) => {
   }
 });
 
+// "megsem vallalom": csak a sajatjat, es csak ha meg nem fizetett bele
+router.delete("/:id/vallalas", csakTag(kiadasBulija), csakNyitott, async (req, res) => {
+  const { id } = req.params;
+  const [eredmeny] = await pool.query(
+    "UPDATE penzugyek SET tagok_id = NULL WHERE penzugy_id = ? AND tagok_id = ? AND COALESCE(penzugy_befizetett, 0) = 0",
+    [id, req.tag.tagok_id]
+  );
+  if (eredmeny.affectedRows === 0) {
+    return res.status(400).json({ error: "Ezt nem te vallaltad, vagy mar fizettel bele." });
+  }
+  res.json({ penzugy_id: Number(id), tagok_id: null });
+});
+
 //befizetett osszeg frissitese
-router.put("/:id/befizetes", async (req, res) => {
+router.put("/:id/befizetes", csakTag(kiadasBulija), csakNyitott, sajatVagySzervezo, ellenoriz(egesz("penzugy_befizetett", 0, LEGTOBB)), async (req, res) => {
   try {
     const { id } = req.params;
     const { penzugy_befizetett } = req.body;
 
-    if (penzugy_befizetett === undefined) {
-      return res.status(400).json({ error: "A penzugy_befizetett mezo kotelezo!" });
+    const [[kiadas]] = await pool.query("SELECT penzugy_osszeg FROM penzugyek WHERE penzugy_id = ?", [id]);
+    if (penzugy_befizetett > kiadas.penzugy_osszeg) {
+      return res.status(422).json({ error: "A befizetett osszeg nem lehet tobb a kiadasnal." });
     }
 
-    const [eredmeny] = await pool.query(
-      "UPDATE penzugyek SET penzugy_befizetett = ? WHERE penzugy_id = ?",
-      [penzugy_befizetett, id]
-    );
-
-    if (eredmeny.affectedRows === 0) {
-      return res.status(404).json({ error: "A kiadas nem talalhato!" });
-    }
+    await pool.query("UPDATE penzugyek SET penzugy_befizetett = ? WHERE penzugy_id = ?", [penzugy_befizetett, id]);
 
     res.json({ penzugy_id: Number(id), penzugy_befizetett });
   } catch (hiba) {
     console.error(hiba);
     res.status(500).json({ error: "Szerverhiba a befizetes rogzitesekor." });
   }
+});
+
+// kiadas torlese: aki fizeti, vagy a szervezo
+router.delete("/:id", csakTag(kiadasBulija), csakNyitott, sajatVagySzervezo, async (req, res) => {
+  const { id } = req.params;
+  const [[kiadas]] = await pool.query("SELECT penzugy_megnevezes FROM penzugyek WHERE penzugy_id = ?", [id]);
+  await pool.query("DELETE FROM penzugyek WHERE penzugy_id = ?", [id]);
+
+  await naploz(req.felhasznaloId, req.tag.buli_id, "koltseg_torles", `Törölt egy kiadást: ${kiadas.penzugy_megnevezes}`);
+  res.json({ uzenet: "A kiadas torolve." });
 });
 
 module.exports = router;

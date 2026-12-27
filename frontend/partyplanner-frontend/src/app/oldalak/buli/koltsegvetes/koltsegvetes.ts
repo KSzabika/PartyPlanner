@@ -2,14 +2,15 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Observable, firstValueFrom } from 'rxjs';
-import { form, FormField, FormRoot, min, required, validate } from '@angular/forms/signals';
+import { form, FormField, FormRoot, min, required, validate, max, maxLength } from '@angular/forms/signals';
 import { Buli, Kiadas, Osszesites, Tag } from '../../../modellek';
 import { vegpontok } from '../../../api';
 import { AuthStore } from '../../../auth/auth-store';
 import { BuliApi } from '../../../buli-api';
 import { PenzugyekApi } from '../../../penzugyek-api';
-import { ezres, monogram, szazalek, tagNeve, tetelSzin } from '../../../segedek';
+import { ezres, szazalek, tagNeve, tagKep, tagSzin, tetelSzin } from '../../../segedek';
 import { BuliAllapot } from '../buli-allapot';
+import { Profilkep } from '../../../komponensek/profilkep/profilkep';
 
 // Bárki elvállalhatja
 const VALLALHATO = 'vallalhato';
@@ -32,7 +33,7 @@ interface BefizetesAdatok {
 }
 
 @Component({
-  imports: [FormField, FormRoot, NgTemplateOutlet],
+  imports: [Profilkep, FormField, FormRoot, NgTemplateOutlet],
   selector: 'app-koltsegvetes',
   templateUrl: './koltsegvetes.html',
   styleUrl: './koltsegvetes.css',
@@ -109,7 +110,9 @@ export class Koltsegvetes {
     this.kiadasModell,
     (path) => {
       required(path.megnevezes, { message: 'A megnevezés kötelező.' });
+      maxLength(path.megnevezes, 150, { message: 'Legfeljebb 150 karakter lehet.' });
       min(path.osszeg, 1, { message: 'Az összeg legalább 1 Ft legyen.' });
+      max(path.osszeg, 100_000_000, { message: 'Az összeg legfeljebb 100 millió Ft lehet.' });
       required(path.fizeto, { message: 'Válaszd ki, ki fizeti.' });
       min(path.befizetett, 0, { message: 'A befizetett összeg nem lehet negatív.' });
       // Befizetett ≤ összeg
@@ -167,7 +170,9 @@ export class Koltsegvetes {
     this.szerkesztesModell,
     (path) => {
       required(path.megnevezes, { message: 'A megnevezés kötelező.' });
+      maxLength(path.megnevezes, 150, { message: 'Legfeljebb 150 karakter lehet.' });
       min(path.osszeg, 1, { message: 'Az összeg legalább 1 Ft legyen.' });
+      max(path.osszeg, 100_000_000, { message: 'Az összeg legfeljebb 100 millió Ft lehet.' });
       required(path.fizeto, { message: 'Válaszd ki, ki fizeti.' });
     },
     {
@@ -207,12 +212,24 @@ export class Koltsegvetes {
     return this.host() || (tetel.tagok_id !== null && tetel.tagok_id === this.sajatTag()?.tagok_id);
   }
 
+  // Törlés: aki szerkesztheti, az törölheti is
+  protected torles(tetel: Kiadas): void {
+    const befizetve = tetel.penzugy_befizetett ? ` Már befizettek rá ${ezres(tetel.penzugy_befizetett)} Ft-ot.` : '';
+    if (!confirm(`Biztosan törlöd ezt a kiadást: ${tetel.penzugy_megnevezes}?${befizetve}`)) return;
+    this.muvelet(this.api.torol(tetel.penzugy_id));
+  }
+
   // ---------- Vállalás ----------
 
   protected vallal(tetel: Kiadas): void {
     const sajat = this.sajatTag();
     if (!sajat) return;
     this.muvelet(this.api.vallal(tetel.penzugy_id, sajat.tagok_id));
+  }
+
+  // Mégsem vállalom (amíg nem fizetett bele)
+  protected lemond(tetel: Kiadas): void {
+    this.muvelet(this.api.lemond(tetel.penzugy_id));
   }
 
   // ---------- Befizetés ----------
@@ -294,7 +311,14 @@ export class Koltsegvetes {
     return tagNeve(this.tagok.hasValue() ? this.tagok.value() : [], tagokId);
   }
 
-  protected readonly monogram = monogram;
+  protected felelosSzin(tagokId: number | null): string {
+    return tagSzin(this.tagok.hasValue() ? this.tagok.value() : [], tagokId);
+  }
+
+  protected felelosKep(tagokId: number | null): string | null {
+    return tagKep(this.tagok.hasValue() ? this.tagok.value() : [], tagokId);
+  }
+
   protected readonly szazalek = szazalek;
   protected readonly ezres = ezres;
   protected readonly tetelSzin = tetelSzin;

@@ -23,6 +23,7 @@ export class BuliApi {
     felhasznaloId: number,
     buliDatum: string,
     buliHelyszin: string,
+    buliSzin: string,
   ): Observable<UjBuliValasz> {
     return this.http
       .post<UjBuliValasz>(`${API}/buli`, {
@@ -30,6 +31,7 @@ export class BuliApi {
         felhasznalo_id: felhasznaloId,
         buli_datum: buliDatum,
         buli_helyszin: buliHelyszin || null,
+        buli_szin: buliSzin,
       })
       .pipe(catchError(() => throwError(() => new Error('Nem sikerült létrehozni a bulit.'))));
   }
@@ -40,6 +42,7 @@ export class BuliApi {
     buliNev: string,
     buliDatum: string,
     buliHelyszin: string,
+    buliSzin: string,
     felhasznaloId: number,
   ): Observable<unknown> {
     return this.http
@@ -47,6 +50,7 @@ export class BuliApi {
         buli_nev: buliNev,
         buli_datum: buliDatum,
         buli_helyszin: buliHelyszin || null,
+        buli_szin: buliSzin,
         felhasznalo_id: felhasznaloId,
       })
       .pipe(catchError(() => throwError(() => new Error('Nem sikerült menteni a változásokat.'))));
@@ -82,6 +86,8 @@ function csatlakozasHiba(hiba: HttpErrorResponse) {
   let uzenet = 'Hiba történt, próbáld újra.';
   if (hiba.status === 404) {
     uzenet = 'Érvénytelen meghívókód.';
+  } else if (hiba.status === 409) {
+    uzenet = 'Ez a buli már lezajlott, nem lehet csatlakozni.';
   } else if (hiba.status === 400) {
     uzenet = 'Már tagja vagy ennek a bulinak.';
   }

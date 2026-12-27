@@ -1,0 +1,87 @@
+<app-felugro cim="Profilom" (bezar)="bezar.emit()">
+  <form [formRoot]="profilForm">
+    <div class="elonezet">
+      <span class="kep" [style.background]="modell().szin"><app-profilkep [nev]="modell().nev" [avatar]="modell().avatar" /></span>
+      <div>
+        <strong>{{ modell().nev.trim() || 'A neved' }}</strong>
+        <div class="halvany">{{ authStore.felhasznalo()?.felhasznalo_email }}</div>
+      </div>
+    </div>
+
+    <label class="mezo">
+      <span>Név</span>
+      <input autocomplete="name" [formField]="profilForm.nev" />
+    </label>
+    @if (profilForm.nev().touched()) {
+      @for (h of profilForm.nev().errors(); track h.kind) {
+        <p class="hibauzenet">{{ h.message }}</p>
+      }
+    }
+
+    @if (datumHianyzik()) {
+      <label class="mezo">
+        <span>Születési dátum (később nem módosítható)</span>
+        <input type="date" max="9999-12-31" autocomplete="bday" [formField]="profilForm.szuletes" />
+      </label>
+      <p class="halvany">Alkoholt csak a 18 év felettiekre számolunk, ehhez kell. A többiek nem látják.</p>
+    }
+
+    <p class="felirat">Profilkép</p>
+    <div class="szinek" role="group" aria-label="Profilkép">
+      <button
+        type="button"
+        class="szin monogramos"
+        [class.aktiv]="!modell().avatar"
+        [attr.aria-pressed]="!modell().avatar"
+        aria-label="Monogram"
+        title="Monogram"
+        (click)="avatarValaszt('')"
+      >
+        {{ monogram(modell().nev) }}
+      </button>
+      @for (a of avatarok; track a) {
+        <button
+          type="button"
+          class="szin avatar"
+          [class.aktiv]="modell().avatar === a"
+          [attr.aria-pressed]="modell().avatar === a"
+          [attr.aria-label]="'Figura ' + ($index + 1)"
+          [style.background]="modell().szin"
+          (click)="avatarValaszt(a)"
+        >
+          <app-profilkep [avatar]="a" />
+        </button>
+      }
+    </div>
+
+    <p class="forras">
+      Figurák: <a href="https://www.figma.com/community/file/1184595184137881796" target="_blank" rel="noopener">Adventurer</a>,
+      Lisa Wischofsky (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)
+    </p>
+
+    <p class="felirat">A képed színe</p>
+    <div class="szinek" role="group" aria-label="A képed színe">
+      @for (s of szinek; track s.kod) {
+        <button
+          type="button"
+          class="szin"
+          [style.background]="s.kod"
+          [class.aktiv]="modell().szin === s.kod"
+          [attr.aria-pressed]="modell().szin === s.kod"
+          [attr.aria-label]="s.nev"
+          [title]="s.nev"
+          (click)="szinValaszt(s.kod)"
+        >
+          {{ modell().szin === s.kod ? '✓' : '' }}
+        </button>
+      }
+    </div>
+
+    <div class="gombok">
+      <button type="submit" class="gomb gomb-lila" [disabled]="profilForm().submitting()">
+        {{ profilForm().submitting() ? 'Mentés…' : 'Mentés' }}
+      </button>
+      <button type="button" class="gomb" (click)="bezar.emit()">Mégse</button>
+    </div>
+  </form>
+</app-felugro>

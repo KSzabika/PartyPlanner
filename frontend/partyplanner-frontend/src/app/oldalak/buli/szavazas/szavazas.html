@@ -18,7 +18,8 @@
 @if (etelital.hasValue()) {
   @if (host() && !lezajlott()) {
     <p class="halvany valaszto-szoveg">
-      A szavazatok alapján válaszd ki, mi lesz a bulin. Az Ételajánló és a bevásárlólista ebből számol.
+      A szavazatok alapján válaszd ki, mi lesz a bulin. Ha valami hiányzik, a „+ Új opció” gombbal add hozzá, és azt is
+      kiválaszthatod. A bevásárlólista csak a kiválasztottakkal számol.
     </p>
   }
 
@@ -44,6 +45,19 @@
                 <p class="hibauzenet">{{ h.message }}</p>
               }
             }
+            @if (t.tipus === 'ital') {
+              <label class="mezo">
+                <span>Alkoholos?</span>
+                <select [formField]="opcioForm.alkohol">
+                  @for (a of alkoholFajtak; track a.kod) {
+                    <option [value]="a.kod">{{ a.nev }}</option>
+                  }
+                </select>
+              </label>
+              <p class="halvany sugo">
+                Az ismert italokat (sör, bor, vodka…) magától felismeri. Alkoholt csak a 18 év felettiekre számolunk.
+              </p>
+            }
             <div class="urlap-gombok">
               <button type="submit" class="gomb gomb-lila kicsi-gomb" [disabled]="opcioForm().submitting()">
                 Hozzáadás
@@ -58,6 +72,9 @@
             <div class="sor">
               <span>
                 {{ e.etel_ital_nev }}
+                @if (e.alkohol) {
+                  <span class="cimke cimke-piros">18+</span>
+                }
                 @if (t.vezetoIdk.includes(e.etel_ital_lehetoseg_id)) {
                   <span class="cimke cimke-lila">{{ t.vezetoIdk.length > 1 ? 'Holtverseny' : 'Vezet' }}</span>
                 }
@@ -88,6 +105,29 @@
               </button>
             } @else if (e.etel_ital_kivalasztva) {
               <span class="cimke cimke-zold valaszto">✔ Ez lesz a bulin</span>
+            }
+            @if (host() && !lezajlott()) {
+              <button
+                class="gomb kicsi-gomb valaszto torles"
+                [disabled]="folyamatban()"
+                [attr.aria-label]="'Törlés: ' + e.etel_ital_nev"
+                (click)="torles(e)"
+              >
+                Törlés
+              </button>
+            }
+            @if (t.tipus === 'ital' && host() && !lezajlott() && !e.alkohol_nevbol) {
+              <select
+                #fajta
+                class="alkohol-valaszto"
+                [attr.aria-label]="'Alkoholos-e: ' + e.etel_ital_nev"
+                [disabled]="folyamatban()"
+                (change)="alkoholJelol(e, fajta.value)"
+              >
+                @for (a of alkoholFajtak; track a.kod) {
+                  <option [value]="a.kod" [selected]="a.kod === (e.etel_ital_alkohol ?? '')">{{ a.nev }}</option>
+                }
+              </select>
             }
             <div class="sav">
               <div class="sav-kitoltes" [class.tele]="szazalek(e.igen_szavazatok, t.osszes) >= 100" [style.width.%]="szazalek(e.igen_szavazatok, t.osszes)"></div>

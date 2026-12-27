@@ -1,5 +1,5 @@
 import { WritableSignal, effect, signal } from '@angular/core';
-import { Tag } from './modellek';
+import { Buli, Tag } from './modellek';
 
 // Státusz
 export function statuszCimke(statusz: number | null): { szoveg: string; osztaly: string } {
@@ -23,6 +23,64 @@ export function monogram(nev: string | null | undefined): string {
     .map((resz) => resz[0].toUpperCase())
     .slice(0, 2)
     .join('');
+}
+
+// A monogram (profilkép) választható színei
+export const AVATAR_SZINEK = [
+  { kod: '#fde047', nev: 'Sárga' },
+  { kod: '#a78bfa', nev: 'Lila' },
+  { kod: '#f472b6', nev: 'Rózsaszín' },
+  { kod: '#5eead4', nev: 'Menta' },
+  { kod: '#fdba74', nev: 'Narancs' },
+  { kod: '#93c5fd', nev: 'Kék' },
+  { kod: '#86efac', nev: 'Zöld' },
+  { kod: '#fca5a5', nev: 'Piros' },
+];
+
+// Választható profilképek: figura-01 … figura-24 (public/avatarok, a backend is ezeket fogadja el)
+export const AVATAROK = Array.from({ length: 24 }, (_, i) => `figura-${String(i + 1).padStart(2, '0')}`);
+
+// Akinek nincs választott színe, az azonosítója alapján kap egyet, így mindenhol ugyanaz
+export function avatarSzin(felhasznaloId: number | null | undefined, szin: string | null | undefined): string {
+  return szin || AVATAR_SZINEK[(felhasznaloId ?? 0) % AVATAR_SZINEK.length].kod;
+}
+
+export function tagSzin(tagok: Tag[], tagokId: number | null): string {
+  const tag = tagok.find((t) => t.tagok_id === tagokId);
+  return avatarSzin(tag?.felhasznalo_id, tag?.felhasznalo_szin);
+}
+
+export function tagKep(tagok: Tag[], tagokId: number | null): string | null {
+  return tagok.find((t) => t.tagok_id === tagokId)?.felhasznalo_avatar ?? null;
+}
+
+// A buli jegyének választható színei (az árnyalatok a styles.css-ben vannak)
+export const BULI_SZINEK = [
+  { kod: 'lila', nev: 'Lila' },
+  { kod: 'rozsaszin', nev: 'Rózsaszín' },
+  { kod: 'piros', nev: 'Piros' },
+  { kod: 'narancs', nev: 'Narancs' },
+  { kod: 'zold', nev: 'Zöld' },
+  { kod: 'turkiz', nev: 'Türkiz' },
+  { kod: 'kek', nev: 'Kék' },
+  { kod: 'ejfel', nev: 'Éjfél' },
+];
+
+// Amelyik bulinak nincs választott színe, az a sorszáma alapján kap egyet
+export function buliSzinKod(buli: Buli): string {
+  return buli.buli_szin || ['lila', 'turkiz', 'narancs'][buli.buli_id % 3];
+}
+
+// CSS osztály: a kártyán és bent is ugyanaz
+export function buliSzin(buli: Buli): string {
+  return `jegyszin-${buliSzinKod(buli)}`;
+}
+
+// Mai nap: 2027-01-09 (dátummezőhöz)
+export function maiDatum(): string {
+  const d = new Date();
+  const ketto = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${ketto(d.getMonth() + 1)}-${ketto(d.getDate())}`;
 }
 
 // Név

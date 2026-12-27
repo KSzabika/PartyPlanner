@@ -3,15 +3,31 @@ import { httpResource } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { form, FormField, FormRoot, validate } from '@angular/forms/signals';
-import { BevasarlasTetel, Tag, Vallalas } from '../../../modellek';
+import { Ajanlas, BevasarlasTetel, Tag, Vallalas } from '../../../modellek';
 import { vegpontok } from '../../../api';
 import { AuthStore } from '../../../auth/auth-store';
 import { BevasarlasApi } from '../../../bevasarlas-api';
-import { monogram, tartomany, tizedes } from '../../../segedek';
+import { avatarSzin, szazalek, tartomany, tizedes } from '../../../segedek';
 import { BuliAllapot } from '../buli-allapot';
+import { Profilkep } from '../../../komponensek/profilkep/profilkep';
+
+// Az azonos csoportbeliek együtt elegek a létszámra (pizza + hamburger), a különbözők nem (pizza + torta)
+const CSOPORTOK = [
+  { csoport: 'foetel', cim: 'Főétel', ikon: '🍕' },
+  { csoport: 'leves', cim: 'Leves', ikon: '🥣' },
+  { csoport: 'koret', cim: 'Köret és kenyér', ikon: '🍞' },
+  { csoport: 'salata', cim: 'Saláta', ikon: '🥗' },
+  { csoport: 'falatok', cim: 'Falatkák', ikon: '🧀' },
+  { csoport: 'ragcsa', cim: 'Rágcsálnivaló', ikon: '🥨' },
+  { csoport: 'szosz', cim: 'Szószok', ikon: '🥫' },
+  { csoport: 'desszert', cim: 'Desszert és gyümölcs', ikon: '🍰' },
+  { csoport: 'ital', cim: 'Ital', ikon: '🥤' },
+  { csoport: 'meleg_ital', cim: 'Meleg ital', ikon: '☕' },
+  { csoport: 'alkohol', cim: 'Alkohol (18+)', ikon: '🍺' },
+];
 
 @Component({
-  imports: [FormField, FormRoot, RouterLink],
+  imports: [Profilkep, FormField, FormRoot, RouterLink],
   selector: 'app-bevasarlas',
   templateUrl: './bevasarlas.html',
   styleUrl: './bevasarlas.css',
@@ -29,6 +45,8 @@ export class Bevasarlas {
   protected readonly lista = httpResource<BevasarlasTetel[]>(() => vegpontok.bevasarlas(this.id()), {
     defaultValue: [],
   });
+  // Létszám és a számolás részletei (hány főre, szavazatok, tanult eltérés)
+  protected readonly ajanlas = httpResource<Ajanlas>(() => vegpontok.ajanlo(this.id()));
   protected readonly tagok = httpResource<Tag[]>(() => vegpontok.tagok(this.id()), { defaultValue: [] });
 
   // Saját tag
@@ -38,13 +56,31 @@ export class Bevasarlas {
     return lista.find((t) => t.felhasznalo_id === felhasznalo?.felhasznalo_id);
   });
 
-  // Étel / ital szétválogatás
+  protected readonly host = computed(() => this.sajatTag()?.tagok_szervezo === 1);
+
+  private readonly szamitas = computed(() => (this.ajanlas.hasValue() ? this.ajanlas.value().tetelek : []));
+
+  protected readonly reszletek = computed(() => new Map(this.szamitas().map((t) => [t.etel_ital_lehetoseg_id, t])));
+
+  // Kiválasztott alkohol, de nincs (ismert korú) 18 év feletti vendég
+  protected readonly alkoholok = computed(() =>
+    this.szamitas()
+      .filter((t) => t.alkohol && t.kivalasztva && !t.ajanlott_max)
+      .map((t) => t.etel_ital_nev),
+  );
+
+  // Csoportokra bontás
   protected readonly teruletek = computed(() => {
     const lista = this.lista.hasValue() ? this.lista.value() : [];
-    return [
-      { cim: 'Étel', ikon: '🍕', tetelek: lista.filter((t) => t.tipus === 'etel') },
-      { cim: 'Ital', ikon: '🥤', tetelek: lista.filter((t) => t.tipus === 'ital') },
-    ].filter((t) => t.tetelek.length > 0);
+    // Ismeretlen csoport: a főételekhez vagy az italokhoz kerül
+    const helye = (t: BevasarlasTetel) =>
+      CSOPORTOK.some((cs) => cs.csoport === t.csoport) ? t.csoport : t.tipus === 'ital' ? 'ital' : 'foetel';
+    return (
+      CSOPORTOK.map((cs) => ({ ...cs, tetelek: lista.filter((t) => helye(t) === cs.csoport) }))
+        .filter((t) => t.tetelek.length > 0)
+        // Legalább két tétel osztozik a létszámon
+        .map((t) => ({ ...t, osztozik: t.tetelek.filter((e) => e.ajanlott_max > 0).length > 1 }))
+    );
   });
 
   protected readonly folyamatban = signal(false);
@@ -126,7 +162,15 @@ export class Bevasarlas {
     this.folyamatban.set(false);
   }
 
-  protected readonly monogram = monogram;
+  protected readonly avatarSzin = avatarSzin;
   protected readonly tartomany = tartomany;
   protected readonly szam = tizedes;
+  protected readonly szazalek = szazalek;
+
+  // Tanult eltérés: 0.85 → −15%
+  protected tanulas(szorzo: number): string {
+    const elteres = Math.round((szorzo - 1) * 100);
+    if (elteres === 0) return '';
+    return `${elteres > 0 ? '+' : '−'}${Math.abs(elteres)}% a korábbi maradék alapján`;
+  }
 }

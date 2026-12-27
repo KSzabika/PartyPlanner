@@ -6,7 +6,7 @@
   <p class="hiba">{{ hiba() }}</p>
 }
 
-@if (kiadasok.isLoading() || osszesites.isLoading()) {
+@if (kiadasok.status() === 'loading' || osszesites.status() === 'loading') {
   <p class="uzenet">Pénzügyek betöltése…</p>
 }
 
@@ -25,6 +25,57 @@
 </ng-template>
 
 @if (kiadasok.hasValue() && osszesites.hasValue()) {
+  <!-- Ki mennyit fizet: egyenlő elosztás -->
+  <section class="kartya elosztas" [class.nyitva]="elosztasBe()">
+    <div class="elosztas-cim">
+      <div>
+        <h3>Ki mennyit fizet?</h3>
+        <p class="halvany">
+          @if (lezajlott()) {
+            A buli lezajlott, már nem módosítható.
+          } @else if (!host()) {
+            {{ elosztasBe() ? 'Mindenki ugyanannyit fizet.' : 'Mindenki azt fizeti, amit elvállalt.' }} Ezt csak a szervező
+            állíthatja.
+          } @else if (elosztasBe()) {
+            Mindenki ugyanannyit fizet.
+          } @else {
+            Most mindenki azt fizeti, amit elvállalt. Kapcsold be, ha a teljes összeget egyenlően osztanátok el.
+          }
+        </p>
+      </div>
+      <label class="kapcsolo">
+        <input
+          #kapcsolo
+          type="checkbox"
+          [checked]="elosztasBe()"
+          [disabled]="!host() || lezajlott() || folyamatban()"
+          (change)="elosztasValt(kapcsolo.checked)"
+        />
+        <span class="csuszka"></span>
+        <span>Egyenlő elosztás</span>
+      </label>
+    </div>
+
+    @if (elosztasBe()) {
+      <div class="elosztas-fej">
+        <b>{{ ezres(egyFore()) }} Ft<small> / fő</small></b>
+        <span>{{ ezres(osszesites.value().teljes_koltseg) }} Ft, {{ fizetok().length }} fő között elosztva</span>
+      </div>
+      <ul>
+        @for (t of fizetok(); track t.tagok_id) {
+          <li [class.sajat]="t.tagok_id === sajatTag()?.tagok_id">
+            <span class="monogram szines" [style.background]="felelosSzin(t.tagok_id)"><app-profilkep [nev]="t.felhasznalo_nev" [avatar]="t.felhasznalo_avatar" /></span>
+            <span class="kitolt">
+              {{ t.felhasznalo_nev }}
+              @if (t.tagok_id === sajatTag()?.tagok_id) { <span class="te">te</span> }
+            </span>
+            <strong>{{ ezres(egyFore()) }} Ft</strong>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
   <div class="elrendezes">
     <!-- Kiadások -->
     <section class="kartya">
@@ -94,7 +145,7 @@
           @let nev = felelos(k.tagok_id);
           <li>
             <div class="kiadas-sor">
-              <span class="monogram" [class.osztott]="elosztasBe()">{{ elosztasBe() ? '÷' : nev ? monogram(nev) : '?' }}</span>
+              <span class="monogram" [class.osztott]="elosztasBe()" [class.szines]="!elosztasBe() && nev" [style.background]="!elosztasBe() && nev ? felelosSzin(k.tagok_id) : null">@if (elosztasBe()) {÷} @else {<app-profilkep [nev]="nev" [avatar]="felelosKep(k.tagok_id)" />}</span>
               <div class="kitolt">
                 <strong>{{ k.penzugy_megnevezes }}</strong>
                 <div class="halvany">
@@ -120,11 +171,15 @@
               @if (!lezajlott() && sajatTetel(k) && hatralek(k) > 0) {
                 <button class="gomb gomb-lila kicsi-gomb" (click)="befizetesNyit(k)">+ Befizetés</button>
               }
+              @if (!lezajlott() && !elosztasBe() && sajatTetel(k) && !k.penzugy_befizetett) {
+                <button class="gomb kicsi-gomb" [disabled]="folyamatban()" (click)="lemond(k)">Mégsem vállalom</button>
+              }
               @if (sajatTetel(k) && hatralek(k) === 0) {
                 <span class="cimke cimke-zold">Kifizetve</span>
               }
               @if (!lezajlott() && szerkesztheti(k)) {
                 <button class="gomb kicsi-gomb" (click)="szerkesztesNyit(k)">Szerkesztés</button>
+                <button class="gomb kicsi-gomb torles-gomb" [disabled]="folyamatban()" (click)="torles(k)">Törlés</button>
               }
             </div>
 
@@ -234,45 +289,6 @@
             <span class="kiemel menta">Minden kifizetve ✓</span>
           }
         </div>
-
-        <!-- Egyenlő elosztás -->
-        <label class="kapcsolo">
-          <input
-            #kapcsolo
-            type="checkbox"
-            [checked]="elosztasBe()"
-            [disabled]="!host() || lezajlott() || folyamatban()"
-            (change)="elosztasValt(kapcsolo.checked)"
-          />
-          <span class="csuszka"></span>
-          <span>Egyenlő elosztás</span>
-        </label>
-        @if (lezajlott()) {
-          <p class="halvany kicsi-szoveg">A buli lezajlott, már nem módosítható.</p>
-        } @else if (!host()) {
-          <p class="halvany kicsi-szoveg">Csak a szervező kapcsolhatja.</p>
-        }
-
-        @if (elosztasBe()) {
-          <div class="elosztas">
-            <div class="elosztas-fej">
-              <span>A teljes összeg {{ fizetok().length }} fő között</span>
-              <b>{{ ezres(egyFore()) }} Ft<small> / fő</small></b>
-            </div>
-            <ul>
-              @for (t of fizetok(); track t.tagok_id; let i = $index) {
-                <li [class.sajat]="t.tagok_id === sajatTag()?.tagok_id">
-                  <span class="monogram kicsi" [style.background]="tetelSzin(i)">{{ monogram(t.felhasznalo_nev) }}</span>
-                  <span class="kitolt">
-                    {{ t.felhasznalo_nev }}
-                    @if (t.tagok_id === sajatTag()?.tagok_id) { <span class="te">te</span> }
-                  </span>
-                  <span class="fizetendo">fizetendő <strong>{{ ezres(egyFore()) }} Ft</strong></span>
-                </li>
-              }
-            </ul>
-          </div>
-        }
       </section>
 
       <!-- Befizetési állapot -->

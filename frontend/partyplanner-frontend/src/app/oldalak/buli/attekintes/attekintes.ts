@@ -4,17 +4,17 @@ import { httpResource } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { EtelItal, Kiadas, NaploBejegyzes, Osszesites, PlaylistDal, Tag, Teendo } from '../../../modellek';
 import { vegpontok } from '../../../api';
-import { ezres, hataridoCimke, monogram, szazalek, tagNeve, tetelSzin, vezetok } from '../../../segedek';
+import { avatarSzin, ezres, hataridoCimke, szazalek, tagNeve, tagKep, tagSzin, tetelSzin, vezetok } from '../../../segedek';
 import { Felugro } from '../../../komponensek/felugro/felugro';
+import { Profilkep } from '../../../komponensek/profilkep/profilkep';
 
 // Látványterv színei
-const ARC_SZINEK = ['#c4b5fd', '#f9a8d4', '#fde047', '#5eead4', '#fdba74', '#93c5fd'];
 const HONAPOK = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
 // Gyűrű kerülete (r = 48)
 const KERULET = 2 * Math.PI * 48;
 
 @Component({
-  imports: [RouterLink, DatePipe, NgTemplateOutlet, Felugro],
+  imports: [Profilkep, RouterLink, DatePipe, NgTemplateOutlet, Felugro],
   selector: 'app-attekintes',
   templateUrl: './attekintes.html',
   styleUrl: './attekintes.css',
@@ -74,7 +74,6 @@ export class Attekintes {
 
   protected readonly esemenyekLatszik = signal(false);
 
-  protected readonly monogram = monogram;
   protected readonly ezres = ezres;
   protected readonly koltsegSzin = tetelSzin;
 
@@ -90,8 +89,14 @@ export class Attekintes {
     return !!t.teendo_hatarido && new Date(t.teendo_hatarido) < new Date();
   }
 
-  protected arcSzin(i: number): string {
-    return ARC_SZINEK[i % ARC_SZINEK.length];
+  protected readonly avatarSzin = avatarSzin;
+
+  protected felelosSzin(tagokId: number | null): string {
+    return tagSzin(this.tagLista(), tagokId);
+  }
+
+  protected felelosKep(tagokId: number | null): string | null {
+    return tagKep(this.tagLista(), tagokId);
   }
 
   protected jel(statusz: number | null): string {

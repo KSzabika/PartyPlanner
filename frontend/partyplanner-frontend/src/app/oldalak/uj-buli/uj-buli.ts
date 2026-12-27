@@ -2,20 +2,22 @@ import { Component, computed, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { form, FormField, FormRoot, required, validate, maxLength } from '@angular/forms/signals';
 import { AuthStore } from '../../auth/auth-store';
 import { BuliApi } from '../../buli-api';
 import { Fejlec } from '../../komponensek/fejlec/fejlec';
-import { mentesTorles, mentettModell } from '../../segedek';
+import { SzinValaszto } from '../../komponensek/szin-valaszto/szin-valaszto';
+import { maiDatum, mentesTorles, mentettModell } from '../../segedek';
 
 interface UjBuliAdatok {
   nev: string;
   datum: string;
   helyszin: string;
+  szin: string;
 }
 
 @Component({
-  imports: [FormField, FormRoot, RouterLink, Fejlec, DatePipe],
+  imports: [FormField, FormRoot, RouterLink, Fejlec, SzinValaszto, DatePipe],
   selector: 'app-uj-buli',
   templateUrl: './uj-buli.html',
   styleUrl: './uj-buli.css',
@@ -26,7 +28,14 @@ export class UjBuli {
   private readonly router = inject(Router);
 
   // Frissítéskor megmarad
-  protected readonly modell = mentettModell<UjBuliAdatok>('uj-buli-urlap', { nev: '', datum: '', helyszin: '' });
+  protected readonly modell = mentettModell<UjBuliAdatok>('uj-buli-urlap', {
+    nev: '',
+    datum: '',
+    helyszin: '',
+    szin: 'lila',
+  });
+
+  protected readonly ma = maiDatum();
 
   // Előnézet
   protected readonly napSzama = computed(() => {
@@ -51,6 +60,11 @@ export class UjBuli {
     (path) => {
       required(path.nev, { message: 'A buli neve kötelező.' });
       required(path.datum, { message: 'A dátum kötelező.' });
+      validate(path.datum, ({ value }) =>
+        value() && value() < maiDatum() ? { kind: 'mult', message: 'A buli napja nem lehet a múltban.' } : null,
+      );
+      maxLength(path.nev, 150, { message: 'Legfeljebb 150 karakter lehet.' });
+      maxLength(path.helyszin, 255, { message: 'Legfeljebb 255 karakter lehet.' });
     },
     {
       // Beküldés
@@ -66,6 +80,7 @@ export class UjBuli {
                 felhasznalo.felhasznalo_id,
                 adatok.datum,
                 adatok.helyszin.trim(),
+                adatok.szin,
               ),
             );
             mentesTorles('uj-buli-urlap');

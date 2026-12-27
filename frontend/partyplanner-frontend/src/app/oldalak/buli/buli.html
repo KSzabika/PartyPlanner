@@ -2,13 +2,18 @@
 
 
 <main class="oldal">
-  @if (buli.isLoading()) {
+  @if (buli.status() === 'loading') {
     <p class="uzenet">Buli betöltése…</p>
   }
 
   @if (buli.error()) {
     <div class="kartya">
-      <p class="hiba">Nem található a buli.</p>
+      @if (nincsIlyen()) {
+        <p class="hiba">Nem található a buli.</p>
+      } @else {
+        <p class="hiba">Most nem érjük el a szervert. Próbáld újra egy kicsit később!</p>
+        <button class="gomb gomb-lila" (click)="buli.reload(); tagok.reload()">Újrapróbálás</button>
+      }
       <a class="gomb" routerLink="/bulik">← Vissza a bulijaimhoz</a>
     </div>
   }
@@ -17,7 +22,7 @@
     <a class="vissza" routerLink="/bulik">← Bulijaim</a>
 
     <!-- Belépőjegy -->
-    <section class="jegy">
+    <section class="jegy" [class]="buliSzin(buli.value())">
       <div class="jegy-fo">
         <span class="hatter-szam" aria-hidden="true">{{ buli.value().buli_datum | date: 'dd' }}</span>
         @if (hatralevoNapok() >= 0) {
@@ -68,8 +73,13 @@
 
     <!-- Fülek -->
     <nav class="fulek">
-      @for (f of fulek; track f.utvonal) {
-        <a [routerLink]="f.utvonal" routerLinkActive="aktiv" ariaCurrentWhenActive="page">{{ f.cim }}</a>
+      @for (f of fulek(); track f.utvonal) {
+        <a [routerLink]="f.utvonal" routerLinkActive="aktiv" ariaCurrentWhenActive="page">
+          {{ f.cim }}
+          @if (f.utvonal === 'kerdoiv' && kerdoivVar()) {
+            <i class="jelzes" title="Kitöltésre vár"></i>
+          }
+        </a>
       }
     </nav>
 
@@ -89,7 +99,7 @@
 
           <label class="mezo">
             <span>Dátum *</span>
-            <input type="date" max="9999-12-31" [formField]="buliForm.datum" />
+            <input type="date" [attr.min]="ma" max="9999-12-31" [formField]="buliForm.datum" />
           </label>
           @if (buliForm.datum().touched()) {
             @for (hiba of buliForm.datum().errors(); track hiba.kind) {
@@ -101,6 +111,8 @@
             <span>Helyszín</span>
             <input [formField]="buliForm.helyszin" />
           </label>
+
+          <app-szin-valaszto [(szin)]="buliForm.szin().value" />
 
           <div class="host-gombok">
             <button type="submit" class="gomb gomb-lila" [disabled]="buliForm().submitting()">
@@ -117,7 +129,8 @@
       <app-felugro cim="Buli törlése" (bezar)="torlesKerdes.set(false)">
         <p>
           Biztosan törlöd a(z) <strong>{{ buli.value().buli_nev }}</strong> bulit? A teendők, kiadások és
-          szavazatok is törlődnek, és ez nem vonható vissza.
+          szavazatok is törlődnek, és ez nem vonható vissza. Ha a kérdőívben hozzájárultatok, a név nélküli kutatási
+          adatok megmaradnak.
         </p>
         @if (torlesHiba()) {
           <p class="hiba">{{ torlesHiba() }}</p>
@@ -131,8 +144,33 @@
       </app-felugro>
     }
 
-    @if (lezajlott()) {
+    @if (lezajlott() && !kerdoiven()) {
       <p class="archiv-sav">🗂️ Ez a buli már lezajlott, ezért csak megtekinthető – módosítani nem lehet.</p>
+      @if (kerdoivVar()) {
+        <a class="kerdoiv-hiv" routerLink="kerdoiv">
+          <span class="ikon" aria-hidden="true">📝</span>
+          <span class="szoveg">
+            <b>Töltsd ki a buli utáni kérdőívet!</b>
+            Mennyi étel maradt? Ebből tudjuk, mennyit érdemes venni legközelebb.
+          </span>
+          <span class="nyil">Kitöltöm →</span>
+        </a>
+      }
+    }
+
+    <!-- Kérdőív felugró -->
+    @if (kerdoivFelugro()) {
+      <app-felugro cim="Hogy sikerült a buli? 🎉" (bezar)="kesobb.set(true)">
+        <p>
+          A(z) <strong>{{ buli.value().buli_nev }}</strong> lezajlott. Mondd el, hányan voltatok és mennyi étel maradt, így
+          a következő bulira pontosabban megmondjuk, mennyit érdemes venni.
+        </p>
+        <p class="halvany">Egy perc az egész, és bármikor módosíthatod.</p>
+        <div class="host-gombok">
+          <button class="gomb gomb-lila" routerLink="kerdoiv">📝 Kitöltöm most</button>
+          <button class="gomb" (click)="kesobb.set(true)">Később</button>
+        </div>
+      </app-felugro>
     }
 
     <!-- Fül tartalma -->

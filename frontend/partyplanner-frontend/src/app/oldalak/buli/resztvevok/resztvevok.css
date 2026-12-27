@@ -82,3 +82,37 @@
   letter-spacing: 0.12em;
   font-weight: 800;
 }
+
+.tag-gombok .gomb,
+.lista .cimke {
+  white-space: nowrap;
+}
+
+.lista .kitolt .halvany {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Telefon: a gombok a név alá kerülnek */
+@media (max-width: 640px) {
+  .lista > li {
+    flex-wrap: wrap;
+  }
+
+  .lista .kitolt {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .kitolt .cimke {
+    margin-left: 0;
+  }
+
+  .tag-gombok {
+    width: 100%;
+  }
+
+  .tag-gombok .gomb {
+    flex: 1;
+  }
+}
